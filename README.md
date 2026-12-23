@@ -1,6 +1,6 @@
 # Germoglio
 
-Un giardino che vive sul telefono, sul tablet e sull'orologio. Pianti un seme, nasce un Germoglio diverso da tutti gli altri, lo curi e lo porti con te.
+Un giardino che vive sul telefono, sul tablet, sull'orologio e sul PC. Pianti un seme, nasce un Germoglio diverso da tutti gli altri, lo curi e lo porti con te.
 
 ![Il giardino a Natale](immagini/giardino.jpg)
 
@@ -47,9 +47,15 @@ adb -s INDIRIZZO:PORTA install -r germoglio-orologio-….apk
 
 I nomi delle voci possono cambiare da un orologio all'altro.
 
+### PC (Windows 10 o 11)
+
+1. Scarica `germoglio-pc-….exe` dalla [pagina dell'ultima versione](https://github.com/Sme1211/germoglio/releases/latest) e aprilo.
+2. Il programma non è firmato: se compare "PC protetto da Windows", tocca "Ulteriori informazioni" e poi "Esegui comunque". Fallo solo se l'hai preso da questa pagina.
+3. Non servono diritti di amministratore. Chiudendo la finestra Germoglio resta accanto all'orologio di Windows: tasto destro per uscire.
+
 ## Aggiornare
 
-Germoglio avvisa quando esce una versione nuova. Su telefono e tablet si scarica e si installa dall'avviso; per l'orologio si prende il file da qui. Si installa sopra a quella vecchia, senza disinstallare: giardino e profilo restano.
+Germoglio avvisa quando esce una versione nuova. Su telefono e tablet si scarica e si installa dall'avviso; per orologio e PC si prende il file da qui. Si installa sopra a quella vecchia, senza disinstallare: giardino e profilo restano.
 
 ## Dati e rete
 
