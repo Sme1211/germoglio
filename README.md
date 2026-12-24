@@ -64,6 +64,6 @@ Germoglio avvisa quando esce una versione nuova. Su telefono e tablet si scarica
 - Per sapere se c'è una versione nuova, l'app legge un file da questa pagina, al massimo qualche volta al giorno. Non manda niente di tuo.
 - Il tempo vero, se scegli un paese, viene da [Open-Meteo](https://open-meteo.com/).
 - Gli assistenti sono spenti. Se li accendi con una tua chiave di Gemini, le domande che fai vanno a Google.
-- Salva ogni tanto una copia di sicurezza dal profilo: disinstallando l'app il giardino si perde.
+- Gli aggiornamenti non toccano i dati. Salva ogni tanto una copia di sicurezza dal profilo: disinstallando l'app si perde tutto. La copia contiene giardino, agenda, appunti, sveglie e prezzi, ma non le chiavi di Gemini e di Home Assistant.
 
 Un gioco Loft 3D Game.
