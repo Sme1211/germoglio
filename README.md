@@ -11,9 +11,10 @@ Qui ci sono solo i programmi pronti, le novità e le istruzioni. Il codice non �
 ## Cosa c'è dentro
 
 - Germogli con un DNA proprio: aspetto, carattere e gusti cambiano da uno all'altro, e passano ai figli.
-- Un giardino largo che segue l'ora, la stagione e il tempo, con orto, stagno, nido, radura, serra e mercatino.
+- Un giardino largo che segue il sole, la stagione e il tempo, con orto, stagno, nido, radura, serra e mercatino.
+- Tema chiaro, scuro o automatico.
 - 31 minigiochi, anche di relax. La rugiada si guadagna giocando: non si compra niente con soldi veri.
-- Feste con addobbi e semi rarissimi, compleanno compreso.
+- Sedici feste con i loro addobbi, compleanno compreso; dodici regalano un seme rarissimo, diverso ogni anno.
 - Per chi ha compiuto 18 anni, e solo se lo accende: una squadra di assistenti con agenda, timer, sveglie, calendario e casa.
 
 | | |
