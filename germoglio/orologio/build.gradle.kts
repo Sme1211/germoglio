@@ -12,8 +12,8 @@ android {
         applicationId = "com.sme1211.germoglio"
         minSdk = 30 // Wear OS 3, il minimo del Galaxy Watch 4
         targetSdk = 34
-        versionCode = 18
-        versionName = "1.0.0"
+        versionCode = 19
+        versionName = "1.1.0"
     }
 
     signingConfigs {

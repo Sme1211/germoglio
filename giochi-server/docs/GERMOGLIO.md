@@ -77,6 +77,9 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Trascurarlo cambia solo umore, aspetto e velocità di crescita: niente malattie, niente morte.
 - Doni e scambi (deciso il 22 dicembre 2026): tutte le fasi, semi compresi. Il Germoglio parte con età, passi, foto delle fasi e nome di
   chi l'ha creato; a chi dona resta la pagina nell'Erbario, con "Donato a NOME". Un Germoglio sta sempre in un giardino solo.
+- Con un codice (deciso il 27 dicembre 2026, la strada consigliata): chi offre riceve sei caratteri, l'altro li scrive. Stessi fogli e stesse regole del tocco
+  (`comune/scambi.js`), ma passano da una stanza del postino. Il postino fa da arbitro: conferma solo chi ha visto l'ultimo foglio dell'altro, e dopo il primo sì nessuno può
+  annullare. Il giardino cambia solo dopo la conferma, quindi un Germoglio non si duplica né si perde, anche senza rete a metà. Codice valido un giorno, scambio a metà 14 giorni.
 - Con un tocco: due telefoni con NFC, senza Internet. Uno fa la tessera e l'altro la legge (`germoglio/core`, `Tap.kt`), regole in `comune/scambi.js`.
   Chi dona consegna per primo: se i telefoni si staccano sull'ultima risposta, il Germoglio resta "in viaggio" e basta un altro tocco.
   Non può nascerne una copia; può restare in attesa se l'altro telefono non torna più.
@@ -169,9 +172,19 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Orologio: compilato, e le schermate sono disegnate dai test. **Passi, piani, sonno, batteria e Bluetooth non sono ancora provati su un orologio vero.**
 - Tocco NFC: il passaggio dei fogli è provato con test, tagli in ogni punto compresi. **Tra due telefoni veri è stato provato una volta e non ha funzionato**; la causa non è ancora trovata.
 - Postino: iscrizione, amicizia, dono e scambio provati da Internet con `prova.mjs`, non ancora da due telefoni.
+- Scambio con il codice: provato tra due app sul PC (`prova/scambi.mjs`), nel motore di Cloudflare in locale e con cento scambi interrotti a caso. **Non ancora tra due telefoni.**
 - Giochi: i 24 con punteggio simulati con giocatori finti di tre livelli (`test/robot.js`); i 7 di relax solo guardati nelle foto. È un modello, non persone vere.
 
-## 17. Server facoltativo
+## 17. Viaggi, desideri e traguardi (deciso il 27 dicembre 2026)
+- Viaggi (`comune/viaggi.js`, storie in `comune/viaggi-storie.js`): solo adulti, al massimo due via insieme. Prato lungo 1 ora, Bosco fitto 3, Lago basso 5 (dopo 3 viaggi),
+  Vetta 8 (dopo 8 viaggi). Chi ha fiato fa prima, i pigri si fermano. Richiamarli si può sempre, ma lo zaino avrà solo rugiada.
+- Quello che troveranno è deciso alla partenza da un numero (`sorte`): telefono e server trovano le stesse cose, e riaprire il gioco non le cambia. Carattere, gusti e merenda contano.
+- Ventiquattro ricordi, sei per posto; quelli che mancano escono più spesso, i doppioni valgono 4, 9 o 25 gocce. Il diario tiene le ultime 40 storie.
+- Desideri (`comune/desideri.js`): tre al giorno in tutto il giardino, uguali su ogni schermo perché nascono da `serra.sale` e dalla data. Da 8 a 24 gocce, 10 in più se si esaudiscono tutti e tre.
+- Traguardi: dodici, quattro livelli, 10, 25, 50 e 90 gocce. Si contano dal giardino com'è, quindi valgono anche per chi gioca da prima.
+- Pagina `web/viaggi.js`, disegni `web/viaggi-disegni.js`, prova `prova/viaggi.mjs`.
+
+## 18. Server facoltativo
 - Node.js 20 o successivo, senza dipendenze. Si installa su Debian 13 con `deploy/installa.sh`. Dati in `/var/lib/germoglio`, con copia precedente e 14 copie giornaliere.
 - Anche solo per guardare serve un dispositivo riconosciuto: a chi non lo è il server risponde solo alla pagina per entrare, a `/api/abbina` e a `/api/entra`.
   Uno schermo tolto dal profilo smette subito di ricevere. Il server parla in HTTP e sta in rete locale: non va esposto così com'è a Internet.
@@ -213,7 +226,7 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 | POST | `/api/idee` | Suggerimenti ricevuti, solo per il primo profilo |
 | POST | `/api/ritorno` | `{azioni, viste, revisione, senzaCopia}`: azioni fatte fuori casa, risponde con la copia del giardino |
 
-## 18. App per telefono e tablet
+## 19. App per telefono e tablet
 - Un guscio Android con dentro le stesse pagine del giardino: disegni, frasi e regole sono uno solo per tutti gli schermi.
   Cambia un file: `app/casa.js`, che tiene il giardino nel telefono, prende il posto di `web/casa.js`, che parla con il server.
 - Fuori casa funziona tutto, tranne ciò che riguarda i profili (entrare, creare codici, togliere dispositivi).
@@ -221,7 +234,7 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Il token resta nella parte Android, la pagina non lo vede. In chiaro (http) l'app parla solo con indirizzi di casa.
   Limite noto: su un'altra rete che usa lo stesso indirizzo, l'app proverebbe a parlare con il dispositivo che trova lì.
 
-## 19. Versioni nuove
+## 20. Versioni nuove
 - Un rilascio per versione, con etichetta `v1.0.0`: APK di telefono e orologio, programma per PC e `aggiornamenti.json`.
 - Le app leggono `releases/latest/download/aggiornamenti.json` e basta: il telefono una volta al giorno anche da chiuso (`UpdateJob.kt`), il PC ogni dodici ore.
   Una notifica sola per versione. Aprendo il giardino compare la pagina con le novità, poi di nuovo dopo tre giorni; intanto resta il segno sul Profilo.

@@ -10,7 +10,8 @@ import { Postino } from '../postino/postino.js';
 
 // Nell'app gli indirizzi partono dalla radice del gioco: qui diventano file.
 const root = new URL('../', import.meta.url), file = join(mkdtempSync(join(tmpdir(), 'scambi-')), 'scambi.mjs');
-writeFileSync(file, readFileSync(new URL('app/scambi.js', root), 'utf8').replaceAll(/from '\/(comune\/[^']+)'/g, (_, p) => `from '${new URL(p, root)}'`).replace('STANZA_OGNI = 3000', 'STANZA_OGNI = 12'));
+// Gli orologi dell'app non tengono in vita la prova quando ha finito.
+writeFileSync(file, 'const dolce = (f, ms) => setTimeout(f, ms).unref();\n' + readFileSync(new URL('app/scambi.js', root), 'utf8').replaceAll(/from '\/(comune\/[^']+)'/g, (_, p) => `from '${new URL(p, root)}'`).replace('STANZA_OGNI = 3000', 'STANZA_OGNI = 12').replaceAll('= setTimeout(', '= dolce('));
 const { exchanges } = await import(pathToFileURL(file));
 globalThis.document = { hidden: false };
 

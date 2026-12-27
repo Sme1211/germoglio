@@ -16,7 +16,7 @@
 
 | Versione | Dispositivi | Prezzo | Cosa serve |
 |:---:|:---:|:---:|:---:|
-| **1.0.0** | Android 8, Wear OS 3, Windows 10 e successivi | gratis, senza pubblicità né acquisti | nessun account; Internet solo per scambi lontani, tempo vero e versioni nuove |
+| **1.1.0** | Android 8, Wear OS 3, Windows 10 e successivi | gratis, senza pubblicità né acquisti | nessun account; Internet solo per scambi lontani, tempo vero e versioni nuove |
 
 **Indice:** [Come si gioca](#come-si-gioca) · [Schermate](#schermate) · [Installare](#installare) · [Aggiornare](#aggiornare) · [Dati e rete](#dati-e-rete) · [Domande frequenti](#domande-frequenti) · [Il codice](#il-codice) · [Da collaudare](#da-collaudare)
 
@@ -28,7 +28,9 @@
 2. **Curalo.** Mangia, si lava, dorme e gioca. Se lo trascuri cambiano solo umore e aspetto: non lo perdi mai.
 3. **Gioca.** I minigiochi danno gocce di rugiada, che servono al Mercatino per semi e oggetti del giardino.
 4. **Portalo con te.** Sta sul telefono o sull'orologio, e i tuoi passi lo aiutano a crescere. Senza contapassi cresce lo stesso, più piano.
-5. **Allarga la famiglia.** Un maschio e una femmina adulti danno un seme che somiglia a tutti e due. I Germogli si possono anche donare o scambiare con gli amici.
+5. **Mandalo in viaggio.** Gli adulti partono per il bosco, il lago o la vetta e tornano dopo qualche ora con ricordi, semi e una storia. Nessuno si perde.
+6. **Ascolta i desideri.** Ogni giorno qualcuno chiede una piccola cosa. Se salti un giorno non perdi niente.
+7. **Allarga la famiglia.** Un maschio e una femmina adulti danno un seme che somiglia a tutti e due. I Germogli si possono anche donare o scambiare: basta dettare un codice di sei caratteri.
 
 ### Come cresce
 
@@ -128,7 +130,7 @@ Germoglio avvisa quando esce una versione nuova. Su telefono e tablet si scarica
 - Il giardino, il nome e il giorno del compleanno restano sul dispositivo. Non c'è nessun account, nessuna pubblicità e nessuna statistica.
 - Per sapere se c'è una versione nuova, l'app legge un file da questa pagina, al massimo qualche volta al giorno. Non manda niente di tuo.
 - Il tempo vero, se scegli un paese, viene da [Open-Meteo](https://open-meteo.com/). Escono il nome cercato e le coordinate arrotondate del paese, mai la tua posizione.
-- Gli scambi con gli amici lontani passano da un piccolo servizio, il postino, solo se crei un codice amico. [Che cosa sa di te](giochi-server/postino/LEGGIMI.md#cosa-sa-di-chi-gioca).
+- Gli scambi con un codice o con gli amici lontani passano da un piccolo servizio, il postino. Finché non scambi non parte niente. [Che cosa sa di te](giochi-server/postino/LEGGIMI.md#cosa-sa-di-chi-gioca).
 - La casella dei suggerimenti manda il testo che scrivi, la versione e il tipo di dispositivo.
 - Gli avvisi dei Germogli sono spenti finché non li accendi: sul telefono da Profilo, "Avvisi e tempo fuori"; sul PC dall'icona accanto all'orologio.
 - Gli aggiornamenti non toccano i dati. Salva ogni tanto una copia di sicurezza dal profilo: disinstallando l'app si perde tutto.
@@ -186,7 +188,7 @@ Il codice si può leggere e provare. Non c'è ancora una licenza che permetta di
 Le prove automatiche girano su un computer. Su apparecchi veri restano da verificare:
 
 - fluidità, consumo della batteria e avvisi su più telefoni e tablet;
-- scambi con un tocco (NFC) tra due telefoni: provati una volta, non hanno funzionato, causa non ancora trovata. Con il codice amico si può fare lo stesso scambio da lontano;
+- scambi con il codice tra due telefoni: provati tra due app sul computer. Il tocco NFC è stato provato una volta tra due telefoni e non ha funzionato, causa non ancora trovata: si può usare il codice;
 - orologio e telefono via Bluetooth.
 
 <p align="center"><sub>Germoglio fa parte della famiglia <b>Loft 3D Game</b>.</sub></p>

@@ -22,17 +22,17 @@ export const METE = {
   lago: { nome: 'Lago basso', a: 'al Lago basso', ore: 5, dopo: 3, trova: 3, seme: 0.08, piace: 'Piace a chi beve volentieri e ama la compagnia', cibi: ['lattuga', 'piselli', 'pomodoro'] },
   vetta: { nome: 'Vetta', a: 'alla Vetta', ore: 8, dopo: 8, trova: 4, seme: 0.14, piace: 'Piace a chi ama la neve e non si stanca mai', cibi: ['mais', 'mirtilli', 'anguria'] },
 };
-/** Quello che resta sulla mensola. rarita: 0 comune, 1 insolito, 2 raro. */
-const R = (meta, rarita, nome, testo) => ({ meta, rarita, nome, testo });
+/** Quello che resta sulla mensola. uno: come si dice in una frase. rarita: 0 comune, 1 insolito, 2 raro. */
+const R = (meta, rarita, uno, nome, testo) => ({ meta, rarita, uno, nome, testo });
 export const RICORDI = {
-  piuma: R('prato', 0, 'Piuma', 'Leggera: se la lasci, torna su'), soffione: R('prato', 0, 'Soffione', 'Ancora intero, un record'), bottone: R('prato', 0, 'Bottone', 'Qualcuno lo sta cercando'),
-  nastro: R('prato', 1, 'Nastro', 'Era impigliato in un cespuglio'), aquilone: R('prato', 1, 'Aquilone', 'Ha perso il filo, non il coraggio'), quadrifoglio: R('prato', 2, 'Quadrifoglio', 'Contate le foglie: sono quattro'),
-  ghianda: R('bosco', 0, 'Ghianda', 'Con il cappello, come si deve'), pigna: R('bosco', 0, 'Pigna', 'Se si chiude, piove'), foglia: R('bosco', 0, 'Foglia rossa', 'La più bella del mucchio'),
-  fungo: R('bosco', 1, 'Fungo', 'Da guardare, non da mangiare'), chiave: R('bosco', 1, 'Chiave', 'Apre qualcosa. Chissà cosa'), ghiandadoro: R('bosco', 2, 'Ghianda d\'oro', 'Lo scoiattolo ha detto che si può'),
-  sasso: R('lago', 0, 'Sasso liscio', 'Rimbalza sette volte'), conchiglia: R('lago', 0, 'Conchiglia', 'Dentro si sente il lago'), legnetto: R('lago', 0, 'Legnetto', 'Levigato dall\'acqua'),
-  ninfea: R('lago', 1, 'Ninfea', 'Si apre ancora ogni mattina'), barchetta: R('lago', 1, 'Barchetta', 'Di carta, ma ha viaggiato più di noi'), bottiglia: R('lago', 2, 'Messaggio in bottiglia', 'Dice soltanto: ciao'),
-  lana: R('vetta', 0, 'Ciuffo di lana', 'Una pecora ne aveva in più'), bandierina: R('vetta', 0, 'Bandierina', 'Prova che ci è arrivato davvero'), stellalpina: R('vetta', 0, 'Stella alpina', 'Cresce dove nessuno la disturba'),
-  campanaccio: R('vetta', 1, 'Campanaccio', 'Si sente da lontanissimo'), cristallo: R('vetta', 1, 'Cristallo', 'Tiene dentro un po\' di cielo'), scheggia: R('vetta', 2, 'Scheggia di stella', 'Di notte è tiepida'),
+  piuma: R('prato', 0, 'una piuma', 'Piuma', 'Leggera: se la lasci, torna su'), soffione: R('prato', 0, 'un soffione', 'Soffione', 'Ancora intero, un record'), bottone: R('prato', 0, 'un bottone', 'Bottone', 'Qualcuno lo sta cercando'),
+  nastro: R('prato', 1, 'un nastro', 'Nastro', 'Era impigliato in un cespuglio'), aquilone: R('prato', 1, 'un aquilone', 'Aquilone', 'Ha perso il filo, non il coraggio'), quadrifoglio: R('prato', 2, 'un quadrifoglio', 'Quadrifoglio', 'Contate le foglie: sono quattro'),
+  ghianda: R('bosco', 0, 'una ghianda', 'Ghianda', 'Con il cappello, come si deve'), pigna: R('bosco', 0, 'una pigna', 'Pigna', 'Se si chiude, piove'), foglia: R('bosco', 0, 'una foglia rossa', 'Foglia rossa', 'La più bella del mucchio'),
+  fungo: R('bosco', 1, 'un fungo', 'Fungo', 'Da guardare, non da mangiare'), chiave: R('bosco', 1, 'una chiave', 'Chiave', 'Apre qualcosa. Chissà cosa'), ghiandadoro: R('bosco', 2, 'una ghianda d\'oro', 'Ghianda d\'oro', 'Lo scoiattolo ha detto che si può'),
+  sasso: R('lago', 0, 'un sasso liscio', 'Sasso liscio', 'Rimbalza sette volte'), conchiglia: R('lago', 0, 'una conchiglia', 'Conchiglia', 'Dentro si sente il lago'), legnetto: R('lago', 0, 'un legnetto', 'Legnetto', 'Levigato dall\'acqua'),
+  ninfea: R('lago', 1, 'una ninfea', 'Ninfea', 'Si apre ancora ogni mattina'), barchetta: R('lago', 1, 'una barchetta', 'Barchetta', 'Di carta, ma ha viaggiato più di noi'), bottiglia: R('lago', 2, 'un messaggio in bottiglia', 'Messaggio in bottiglia', 'Dice soltanto: ciao'),
+  lana: R('vetta', 0, 'un ciuffo di lana', 'Ciuffo di lana', 'Una pecora ne aveva in più'), bandierina: R('vetta', 0, 'una bandierina', 'Bandierina', 'Prova che ci è arrivato davvero'), stellalpina: R('vetta', 0, 'una stella alpina', 'Stella alpina', 'Cresce dove nessuno la disturba'),
+  campanaccio: R('vetta', 1, 'un campanaccio', 'Campanaccio', 'Si sente da lontanissimo'), cristallo: R('vetta', 1, 'un cristallo', 'Cristallo', 'Tiene dentro un po\' di cielo'), scheggia: R('vetta', 2, 'una scheggia di stella', 'Scheggia di stella', 'Di notte è tiepida'),
 };
 /** Un doppione lo prende la lumaca del Mercatino, e lo paga. */
 const DOPPIONE = [4, 9, 25], PESO = [10, 4, 1];

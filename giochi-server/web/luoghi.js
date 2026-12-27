@@ -24,7 +24,7 @@ const lui = () => lista().find((c) => c.id === chi) ?? null;
 const notte = () => { const h = new Date().getHours(); return h >= 22 || h < 7; };
 
 /** Quanto manca, detto corto. */
-function manca(ms) { const m = Math.ceil(ms / 60_000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; }
+export function manca(ms) { const m = Math.ceil(ms / 60_000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; }
 async function agisci(a) {
   if (!ui.ready()) { $('luogo').close(); ui.enter(); return null; }
   if (occupato) return null; occupato = true;

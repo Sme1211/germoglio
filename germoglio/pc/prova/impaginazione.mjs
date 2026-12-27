@@ -70,6 +70,7 @@ const premi = (q) => js(`document.querySelector(${JSON.stringify(q)}).click()`),
 const VISTE = {
   giardino: async () => {}, scheda: async () => { await scegli(); await wait(700); },
   giochi: () => premi('#apri-giochi'), regola: async () => { await premi('#apri-giochi'); await premi('[data-gioco=ninfee]'); }, trasferimenti: () => premi('#apri-trasferimenti'), erbario: () => premi('#apri-erbario'),
+  ...Object.fromEntries(['viaggi', 'desideri', 'traguardi', 'ricordi'].map((v) => [v, async () => { await premi('#apri-viaggi'); await wait(200); await js(`document.querySelector('#viaggi-voci [data-voce=${v}]')?.click()`); await wait(300); }])),
   semina: () => premi('#apri-semina'), profilo: () => premi('#apri-abbina'),
   ...Object.fromEntries(['nido', 'orto', 'stagno', 'radura', 'serra', 'mercatino'].map((l) => [l, async () => { await premi('#apri-cura'); await wait(200); await js(`document.querySelector('#luogo-voci [data-luogo=${l}]')?.click()`); await wait(500); }])),
 };

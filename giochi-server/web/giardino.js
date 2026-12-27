@@ -23,6 +23,7 @@ import { apriStampa, setupStampa } from '/statuina.js';
 import { coperto, setupFinestra } from '/finestra.js';
 import { attivo as sistemando, comincia, finisci, setupDisponi } from '/disponi.js';
 import { setupLuoghi, apriLuogo, aggiornaLuogo, arreda, barre, doveVa, macchie } from '/luoghi.js';
+import { aggiornaViaggi, apriViaggi, desiderioDi, dovViaggia, portaDesiderio, setupViaggi } from '/viaggi.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -177,7 +178,7 @@ function render() {
   });
   // All'apertura si guarda chi è con te, altrimenti il primo.
   if (!aperto && alive.size) { aperto = true; guarda((alive.get(state.creatures.find((c) => near(c) && c.place.id !== 'giardino')?.id) ?? alive.values().next().value).centro, true); }
-  striscia(); weather(); arreda(); feste(); aggiornaLuogo();
+  striscia(); weather(); arreda(); feste(); aggiornaLuogo(); aggiornaViaggi();
   $('vuoto').hidden = state.creatures.length > 0;
   $('vuoto').textContent = casa.portatile || casa.abbinato() ? 'Il giardino aspetta il suo primo seme.' : 'Entra con il tuo profilo per vedere il giardino.';
   sheet();
@@ -199,12 +200,13 @@ function sheet() {
   const box = $('scheda');
   box.hidden = !c;
   if (!c) return;
-  const away = !near(c), mine = c.place.id !== 'giardino' && !away;
+  const away = !near(c), mine = c.place.id !== 'giardino' && !away, voglia = away ? null : desiderioDi(state, c.id);
   const focus = document.activeElement?.dataset?.fai;
   box.innerHTML = `<div class="riga testa"><h2>${esc(c.name)}</h2><button data-fai="chiudi">Chiudi</button></div>
-    <p>${esc(c.kind)}, ${esc(c.sex)}, ${esc(c.characterName)}. <b>${dorme(c) && !away ? 'Sta dormendo' : `Adesso: ${esc(c.moodName.toLowerCase())}`}</b>${c.look !== 'normale' ? `. Aspetto di questi giorni: ${esc(c.lookName)}` : ''}${away ? `. È in giro con: ${esc(c.place.name)}` : mine ? '. È in giro con te' : ''}</p>
+    <p>${esc(c.kind)}, ${esc(c.sex)}, ${esc(c.characterName)}. <b>${dorme(c) && !away ? 'Sta dormendo' : `Adesso: ${esc(c.moodName.toLowerCase())}`}</b>${c.look !== 'normale' ? `. Aspetto di questi giorni: ${esc(c.lookName)}` : ''}${dovViaggia(state, c) ? `. È in viaggio ${dovViaggia(state, c)}` : away ? `. È in giro con: ${esc(c.place.name)}` : mine ? '. È in giro con te' : ''}</p>
     ${c.stage < 3 ? `<div class="barra" role="img" aria-label="Crescita ${Math.round(c.progress * 100)} per cento"><i style="width:${c.progress * 100}%"></i></div><p class="nota">${esc(c.hint)}. Prossima fase: ${STAGES[c.stage + 1]}.</p>` : ''}
     ${away || !c.bisogni ? '' : barre(c)}
+    ${voglia ? `<button class="voglia" data-fai="voglia"><span>${esc(voglia.testo)}${voglia.n > 1 ? `, ${voglia.fatti} di ${voglia.n}` : ''}</span><span>${voglia.dai} gocce</span></button>` : ''}
     <div class="riga"><button class="si" data-fai="acqua" ${away ? 'disabled' : ''}>Annaffia</button><button class="si" data-fai="carezza" ${away ? 'disabled' : ''}>Accarezza</button><button class="si" data-fai="gioca" ${away ? 'disabled' : ''}>Gioca</button>${casa.portatile ? `<button data-fai="${mine ? 'casa' : 'conme'}" ${away ? 'disabled' : ''}>${mine ? 'Rimanda nel giardino' : 'Trasferisci qui'}</button><button data-fai="dona" ${away ? 'disabled' : ''}>Dona o scambia</button>` : ''}<button data-fai="nome">Cambia nome</button><button data-fai="info">Info</button><button data-fai="libro">Erbario</button></div>`;
   if (focus) box.querySelector(`[data-fai="${focus}"]`)?.focus();
 }
@@ -215,6 +217,7 @@ $('scheda').onclick = async (e) => {
   const c = state.creatures.find((x) => x.id === selected);
   if (!what || !c) return;
   if (what === 'chiudi') return select(null);
+  if (what === 'voglia') { const x = desiderioDi(state, c.id); return ['acqua', 'carezza'].includes(x?.tipo) ? $('scheda').querySelector(`[data-fai=${x.tipo}]`).click() : portaDesiderio(c.id); }
   if (what === 'libro') return openBook(c.id);
   if (what === 'info') return openBook(c.id, 'info');
   if (what === 'nome') return rename(c);
@@ -363,15 +366,15 @@ $('conferma-abbina').onclick = () => submit($('abbina'), async () => {
 /** Chi è qui, chi è nel giardino, chi è in giro. In basso si passa agli scambi con altri giardinieri. */
 function transfers(who = '') {
   const all = state.creatures, now = all.filter(here), garden = all.filter((c) => c.place.id === 'giardino'), away = all.filter((c) => !near(c));
-  const row = (c, button = '') => `<li>${art(c)}<span><b>${esc(c.name)}</b>${esc(c.kind)}${near(c) ? '' : `, con ${esc(c.place.name)}`}</span>${button}</li>`;
+  const row = (c, button = '') => `<li>${art(c)}<span><b>${esc(c.name)}</b>${esc(c.kind)}${near(c) ? '' : dovViaggia(state, c) ? `, ${dovViaggia(state, c)}` : `, con ${esc(c.place.name)}`}</span>${button}</li>`;
   const list = (items, empty) => (items.length ? `<ul class="posti">${items.join('')}</ul>` : `<p class="nota">${empty}</p>`);
   $('trasferimenti').querySelector('.errore').textContent = '';
   $('trasferimenti-corpo').innerHTML = `${who ? `<p>Per giocare con ${esc(who)} trasferiscilo su questo dispositivo.</p>` : ''}
     ${casa.portatile ? `<h3>Su questo dispositivo</h3>${list(now.map((c) => row(c, `<button data-sposta="${esc(c.id)}" data-dove="giardino">Rimanda</button>`)), 'Nessuno. Qui c\'è posto per un Germoglio alla volta.')}` : ''}
     <h3>Nel giardino</h3>${list(garden.map((c) => row(c, casa.portatile ? `<button class="si" data-sposta="${esc(c.id)}" data-dove="con-me">Trasferisci qui</button>` : '')), 'Il giardino è vuoto.')}
     ${now.length && garden.length ? `<p class="nota">Trasferendo un altro Germoglio, ${esc(now[0].name)} torna nel giardino.</p>` : ''}
-    ${away.length ? `<h3>In giro</h3>${list(away.map((c) => row(c)))}<p class="nota">Tornano quando li rimanda chi li ha con sé.</p>` : ''}
-    <h3>Scambi con altri giardinieri</h3><p>Dona un Germoglio, scambialo o ricevine uno: con un tocco tra due telefoni o con il codice amico.</p><button data-scambi>Scambi</button>`;
+    ${away.length ? `<h3>In giro</h3>${list(away.map((c) => row(c)))}${away.some((c) => c.place.id !== 'viaggio') ? '<p class="nota">Chi è su un altro dispositivo torna quando lo si rimanda da lì.</p>' : ''}` : ''}
+    <h3>Scambi con altri giardinieri</h3><p>Dona un Germoglio, scambialo o ricevine uno: basta un codice di sei caratteri, vicini o lontani.</p><button data-scambi>Scambi</button>`;
   if (!$('trasferimenti').open) { $('trasferimenti').showModal(); $('trasferimenti').scrollTop = 0; }
 }
 $('trasferimenti-corpo').onclick = async (e) => {
@@ -588,10 +591,12 @@ setupGames({ state: () => state, canPlay, transfers: () => transfers(), ready, e
 setupFinestra(() => [...alive.values()].map((v) => v.el));
 setupDisponi({ state: () => state, api, notice, ridisegna: (si) => arreda(si), libera: () => select(null) });
 setupLuoghi({ disponi: () => comincia(), state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, pianta: (chiave) => seedDialog(null, chiave), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)) });
+setupViaggi({ state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, dove, badge: (n) => { $('apri-viaggi').dataset.attese = n || ''; }, luogo: (id, dove) => apriLuogo(id, dove), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)), scegli: (id) => select(id) });
 setupStampa({ notice });
 setupFeste({ state: () => state, api, ready, pianta: (chiave) => seedDialog(null, chiave), libero: () => !document.querySelector('dialog[open]'), nascita: () => casa.nascita(), nome: () => me?.player?.nick ?? me?.nick ?? '', notice });
 $('apri-giochi').onclick = () => openGames(selected);
 $('apri-cura').onclick = () => apriLuogo(selected);
+$('apri-viaggi').onclick = () => apriViaggi();
 function showNews(extra = '') {
   $('novita-corpo').innerHTML = extra + NOVITA.map((n) => `<h3>${esc(n.titolo)}</h3><p class="nota">${when(new Date(`${n.data}T12:00`).getTime())}</p><ul>${n.voci.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>`).join('');
   if (!$('novita').open) $('novita').showModal();

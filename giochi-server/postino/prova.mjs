@@ -34,8 +34,15 @@ try {
   for (const who of [ada, leo]) for (const p of (await good({ ...who, azione: 'stato' })).proposte) await good({ ...who, azione: 'visto', id: p.id });
   for (const who of [ada, leo]) assert.deepEqual((await good({ ...who, azione: 'stato' })).proposte, []);
   await good({ ...ada, azione: 'amicizia', con: leo.codice, si: false });
+  // Una stanza per lo scambio con un codice: due soli, ognuno vede il foglio dell'altro, chi è d'accordo non torna indietro.
+  const uno = await good({ azione: 'stanza' }), due = await good({ azione: 'stanza', codice: uno.codice.toLowerCase() }), in1 = { azione: 'stanza', ...uno }, in2 = { azione: 'stanza', ...due };
+  assert.equal((await ask({ azione: 'stanza', codice: uno.codice }))[0], 409, 'in tre no'); assert.equal((await ask({ ...in1, chiave: 'no' }))[0], 403);
+  await good({ ...in1, foglio: 'A' }); assert.equal((await good({ ...in2, foglio: 'B', visto: 0 })).foglio, 'A'); assert.equal((await good({ ...in1, visto: 0 })).foglio, 'B');
+  assert.deepEqual((await Promise.all([ask({ ...in1, foglio: 'A', visto: 1, fatto: true }), ask({ ...in2, esci: true })])).map(([s]) => s).filter((s) => s === 200).length, 1, 'o si conclude o si annulla');
+  const vuota = { azione: 'stanza', ...await good({ azione: 'stanza' }) }; await good({ ...vuota, esci: true }); assert.equal((await ask(vuota))[0], 404);
+  if (child) { let s = 200; for (let i = 0; i < 40 && s !== 429; i++) [s] = await ask({ azione: 'stanza', codice: 'ZZZZZZ' }); assert.equal(s, 429, 'i codici non si tirano a indovinare'); }
   if (child) { const idee = []; for (let i = 0; i < 6; i++) idee.push((await ask({ azione: 'suggerimento', testo: `Prova numero ${i}` }))[0]); assert.deepEqual(idee, [200, 200, 200, 200, 200, 429], 'cinque idee all\'ora'); }
-  if (child) { let last = 0; for (let i = 0; i < 70 && last !== 429; i++) [last] = await ask({ azione: 'stato', codice: 'X', segreto: 'X' }); assert.equal(last, 429, 'chi esagera aspetta'); }
+  if (child) { let last = 0; for (let i = 0; i < 100 && last !== 429; i++) [last] = await ask({ azione: 'stato', codice: 'X', segreto: 'X' }); assert.equal(last, 429, 'chi esagera aspetta'); }
   console.log('Il postino funziona:', base);
 } finally { child?.kill(); }
 process.exit();

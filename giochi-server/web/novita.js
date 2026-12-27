@@ -1,6 +1,14 @@
 // La pagina Novità: la versione più recente in cima. "numero" cresce a ogni aggiornamento di pagine,
 // disegni e regole: l'app lo usa per capire se quello che ha è già l'ultimo.
 export const NOVITA = [
+  { numero: 20, data: '2026-12-27', titolo: 'Viaggi e desideri', voci: [
+    'I Germogli adulti possono partire: Prato lungo, Bosco fitto, Lago basso e Vetta. Tornano da soli dopo qualche ora, con lo zaino pieno e una storia da raccontare. Nessuno si perde.',
+    'Ventiquattro ricordi di viaggio da mettere sulla mensola, e un diario con le storie.',
+    'Ogni giorno qualcuno chiede una piccola cosa, al massimo tre in tutto il giardino. Chi li accontenta riceve rugiada; chi salta un giorno non perde niente.',
+    'Dodici traguardi a quattro livelli, che contano anche quello che hai già fatto.',
+    'Doni e scambi con un codice di sei caratteri da dettare o da mandare: funziona su telefono, tablet e PC, vicini o lontani, senza NFC. Il tocco resta per chi vuole provarlo.',
+    'Corretto: nell\'app acqua, carezze e partite venivano segnate al giorno in cui il seme era stato piantato, e dopo le prime non facevano più crescere. Adesso contano tutti i giorni.',
+  ] },
   { numero: 19, data: '2026-12-27', titolo: 'Solo un gioco', voci: [
     'Germoglio torna a essere un gioco e basta: un giardino, le sue creature, i minigiochi. Timer e sveglie non ci sono più, e quelle già messe non suonano.',
     'Alla prima apertura si sceglie solo il nome. Il giorno del compleanno è facoltativo, e l\'età non si chiede più.',

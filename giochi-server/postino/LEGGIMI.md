@@ -1,7 +1,7 @@
 # Il postino
 
-Fa incontrare due giardinieri lontani: amicizie, doni e scambi con il codice amico. È un piccolo programma (Worker) su
-Cloudflare, piano gratuito. Serve solo a chi non può avvicinare due telefoni: il gioco e il tocco NFC funzionano senza.
+Fa incontrare due giardinieri: scambi con un codice di sei caratteri, amicizie, doni e scambi con il codice amico. È un piccolo
+programma (Worker) su Cloudflare, piano gratuito. Il gioco e il tocco NFC funzionano senza.
 
 ## Cosa sa di chi gioca
 - Codice amico, nome da giardiniere, elenco degli amici e i Germogli in viaggio (con età, passi del Germoglio e foto delle fasi).
@@ -10,14 +10,17 @@ Cloudflare, piano gratuito. Serve solo a chi non può avvicinare due telefoni: i
 - I suggerimenti scritti dal profilo: testo, ora, versione del gioco e tipo di dispositivo, senza codice amico. Restano gli ultimi 200.
   Li legge solo chi firma con la chiave privata gemella di `LETTORE` (32 byte in base64; vuota, non li legge nessuno). Il server Germoglio scrive la sua chiave pubblica nel registro all'avvio.
   Se è impostata `EMAIL_A`, ogni suggerimento parte anche per email da `EMAIL_DA`, al massimo 30 al giorno. L'indirizzo va prima verificato in Cloudflare.
+- Per uno scambio con il codice: i due nomi da giardiniere e i due Germogli, senza codice amico né altro che dica chi siete. Un codice mai
+  usato sparisce dopo un giorno, uno scambio a metà dopo 14, uno concluso dopo 60 (serve a chi era senza rete nell'ultimo momento).
 - Uno scambio finito e visto da tutti e due sparisce. Una proposta senza risposta si annulla dopo 14 giorni.
 
 Chi amministra l'account Cloudflare può leggere questi dati: il collegamento è cifrato (https), la memoria no.
 
 ## Limiti
 - Piano gratuito: 100.000 richieste al giorno per tutto l'account. Oltre, le richieste ricevono un errore fino al giorno dopo,
-  senza addebiti. L'app chiede novità solo quando si apre, quando torna in primo piano e nella pagina Scambi.
-- 60 richieste al minuto, 5 iscrizioni e 5 suggerimenti all'ora per ogni indirizzo; 60 amici e 20 proposte aperte per giardiniere.
+  senza addebiti. L'app chiede novità solo quando si apre, quando torna in primo piano e nella pagina Scambi;
+  durante uno scambio con il codice, ogni 3 secondi finché la finestra è aperta.
+- 90 richieste al minuto, 5 iscrizioni, 5 suggerimenti e 30 codici (aperti o provati) all'ora per ogni indirizzo; 2000 scambi con il codice aperti insieme; 60 amici e 20 proposte aperte per giardiniere.
 - Chi perde il telefono senza una copia di sicurezza perde anche il codice amico: se ne fa uno nuovo.
 
 ## Provarlo sul PC

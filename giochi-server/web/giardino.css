@@ -18,7 +18,9 @@ button:disabled{opacity:.45;cursor:default}
 #cielo,#dietro,#fondali,#meteo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #cielo i{position:absolute;border-radius:50%;background:#f4f6ff}.brilla{box-shadow:0 0 6px 1px #cfe0ff88;animation:brilla 5.3333s steps(8) infinite}.brilla:nth-of-type(2n){animation-delay:-2.3s}@keyframes brilla{50%{opacity:.35}}
 #cielo b{position:absolute;left:clamp(56px,17%,300px);width:clamp(46px,7vmin,74px);aspect-ratio:1;translate:-50% 0}#cielo canvas{position:relative;display:block;width:100%;height:100%;rotate:-18deg}#cielo .alone,#cielo .disco{position:absolute;inset:0;rotate:none}#cielo .alone{inset:-420%;width:940%;height:940%}@media(max-width:700px){#cielo b{left:50%}}
-@media(min-width:701px) and (max-width:1060px){#barra h1,#barra .icona{display:none}#barra,#barra nav{flex-wrap:nowrap}#barra nav button{padding:0 13px}}
+/* Il menu sta su una riga sola a ogni larghezza: sotto c'è la striscia del giardino, che non va coperta. */
+@media(min-width:701px) and (max-width:1440px){#barra .icona,#barra nav .lungo{display:none}#barra nav .corto{display:inline}body #barra,#barra nav{flex-wrap:nowrap}body #barra nav{flex-wrap:nowrap}#barra nav button{padding:0 13px;white-space:nowrap}#tempo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:701px) and (max-width:1060px){#barra h1{display:none}}@media(min-width:701px) and (max-width:860px){body #barra{gap:8px}body #barra nav{gap:5px}#barra nav button{padding:0 10px;font-size:15px}#barra nav #apri-abbina{max-width:120px}}
 @media(max-height:480px) and (min-width:701px){#barra h1,#barra .icona{display:none}#barra{flex-wrap:nowrap}#barra nav{flex-wrap:nowrap}#barra nav button{padding:0 11px;font-size:15px;min-height:42px}}
 .legata{timeline-scope:--vista}.legata #vista{scroll-timeline:--vista x}.legata #fondali canvas{animation:strato linear both;animation-timeline:--vista}@keyframes strato{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--corsa),0,0)}}
 #fondali canvas{position:absolute;left:0;top:0;will-change:transform}#terra{position:absolute;left:0}#fondali,#terra{opacity:0}.dipinta :is(#fondali,#terra){opacity:1;transition:opacity .7s}
@@ -26,7 +28,7 @@ button:disabled{opacity:.45;cursor:default}
 #mondo{position:relative;height:100%;overflow:hidden}#ciuffi{pointer-events:none}#ciuffi canvas{position:absolute;translate:-50% -100%}
 #prato{position:static}
 /* Un minigioco copre tutto lo schermo: il giardino sotto non va disegnato lo stesso a ogni fotogramma. */
-body:has(#partita[open],#luogo[open]) #scena{visibility:hidden}body:has(#partita[open],#luogo[open]) #scena :not([data-strato]){animation-play-state:paused!important}
+body:has(#partita[open],#luogo[open],#viaggi[open]) #scena{visibility:hidden}body:has(#partita[open],#luogo[open],#viaggi[open]) #scena :not([data-strato]){animation-play-state:paused!important}
 #vuoto{position:absolute;z-index:140;inset:auto 0 30%;margin:0 auto;width:max-content;max-width:calc(100% - 48px);padding:8px 18px;border-radius:18px;background:var(--pannello);text-align:center;font-size:20px;pointer-events:none}
 #barra{position:fixed;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 #barra nav{display:flex;flex-wrap:wrap;gap:8px}
@@ -152,11 +154,11 @@ fieldset{border:0;margin:14px 0 0;padding:0}legend{font-weight:700;padding:0}
 .corto{display:none}
 .posti{display:grid;gap:8px;list-style:none;margin:.5em 0 1.2em;padding:0}.posti li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--bosco);border-radius:16px;padding:8px 14px}.posti svg{width:64px;height:62px;flex:none}.posti span{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}.posti b{display:block}.posti button{flex:0 0 auto;margin-left:auto}
 /* Sul telefono tutte le finestre si aprono allo stesso modo: dal basso, larghe quanto lo schermo. */
-@media(max-width:700px){dialog:not(#partita,#luogo){--p:16px;width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0;max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + 10px));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:700px){dialog:not(#partita,#luogo,#viaggi){--p:16px;width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0;max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + 10px));padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .gruppi{flex-wrap:nowrap;gap:6px}.gruppi button{flex:1 1 auto;padding:0 8px}.chi{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(var(--p)*-1);margin-right:calc(var(--p)*-1);padding:0 var(--p)}.chi button{flex:none}.posti li{padding:8px 10px 8px 12px}.posti svg{width:54px;height:53px}.posti button{padding:0 13px}
 #barra h1,.lungo{display:none}.corto{display:inline}
-#barra nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--pannello);border-top:1px solid var(--bordo)}
-#barra nav button{padding:4px 2px;font-size:14px;max-width:none;flex-direction:column;justify-content:center;gap:3px;min-height:52px;border:0;background:none;font-weight:600}#barra nav button.si{color:var(--foglia)}#barra nav #apri-abbina{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:0 16px;max-width:44vw;min-height:44px;display:block;background:var(--vetro);border:1px solid var(--bordo)}
+#barra nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--pannello);border-top:1px solid var(--bordo)}
+#barra nav button{padding:4px 2px;font-size:14px;max-width:none;flex-direction:column;justify-content:center;gap:3px;min-height:52px;border:0;background:none;font-weight:600}#barra nav button.si{color:var(--foglia)}#barra nav button{position:relative}#barra nav [data-attese]:not([data-attese=''])::after{position:absolute;top:2px;left:calc(50% + 6px);margin:0}#barra nav #apri-abbina{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:0 16px;max-width:44vw;min-height:44px;display:block;background:var(--vetro);border:1px solid var(--bordo)}
 #avviso{top:max(70px,calc(env(safe-area-inset-top) + 60px))}
 body:has(#scheda:not([hidden])) #barra nav{display:none}
 #scheda{left:0;transform:none;width:100%;bottom:0;border-width:1px 0 0;border-radius:20px 20px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}

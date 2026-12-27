@@ -41,6 +41,6 @@ export function racconta({ rng, genome, nome, carattere, meta, felice, presto, t
   const donna = sexOf(genome).sex === 'femmina', { favorite, saying } = natureOf(genome);
   const frasi = presto ? [rng.pick(PRESTO)] : [rng.pick(PARTENZA[meta]), rng.pick(INCONTRO[meta]), rng.pick(CARATTERE[carattere] ?? CARATTERE.dolce), ...(felice ? [rng.pick(VOLENTIERI)] : []), trovato ? rng.pick(TROVATO) : rng.pick(FINALE)];
   const chiude = !presto && trovato && !felice ? [rng.pick(FINALE)] : [];
-  return [...frasi, ...chiude].map((f) => f.replaceAll('{o}', donna ? 'a' : 'o').replaceAll('{n}', nome).replaceAll('{t}', trovato?.nome.toLowerCase() ?? '').replace(/ a \{f\}/, () => ` ${con(favorite)}`).replaceAll('{s}', saying)
+  return [...frasi, ...chiude].map((f) => f.replaceAll('{o}', donna ? 'a' : 'o').replaceAll('{n}', nome).replaceAll('{t}', trovato?.uno ?? '').replace(/ a \{f\}/, () => ` ${con(favorite)}`).replaceAll('{s}', saying)
     .replace('gli ha chiesto', donna ? 'le ha chiesto' : 'gli ha chiesto').replace('che lo chiamavi', donna ? 'che la chiamavi' : 'che lo chiamavi').replace('è corso da te', donna ? 'è corsa da te' : 'è corso da te')).map((f) => `${f}.`).join(' ');
 }

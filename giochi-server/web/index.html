@@ -9,6 +9,7 @@
 <link rel="icon" href="/icona.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/giardino.css">
 <link rel="stylesheet" href="/luoghi.css">
+<link rel="stylesheet" href="/viaggi.css">
 </head>
 <body>
 <main id="scena" aria-label="Il giardino">
@@ -32,6 +33,7 @@
   <nav>
     <button id="apri-giochi"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="14" width="40" height="22" rx="11"/><path d="M15 20V30M10 25H20"/><circle cx="31" cy="28" r="1.500"/><circle cx="37" cy="22" r="1.500"/></svg>Giochi</button>
     <button id="apri-cura"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C33 16 38 23 38 30A14 13.500 0 0 1 10 30C10 23 15 16 24 5Z"/><path d="M17 31A7 7 0 0 0 23 37"/></svg>Cura</button>
+    <button id="apri-viaggi"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 13V10A7 6 0 0 1 31 10V13M10 24C10 16 15 12 24 12S38 16 38 24V38Q38 43 33 43H15Q10 43 10 38ZM10 24Q24 31 38 24M24 27V32M16 43V36H32V43"/></svg>Viaggi</button>
     <button id="apri-trasferimenti"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 17H38M30 8L39 17L30 26M40 33H10M18 24L9 33L18 42"/></svg><span class="lungo">Trasferimenti</span><span class="corto">Sposta</span></button>
     <button id="apri-erbario"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12C19 7 11 7 5 9V39C11 37 19 37 24 41C29 37 37 37 43 39V9C37 7 29 7 24 12ZM24 12V41"/></svg>Erbario</button>
     <button id="apri-semina" class="si"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43V22M24 26C12 26 8 18 8 10C18 10 24 15 24 26ZM24 22C24 13 30 7 40 7C40 17 34 22 24 22Z"/></svg><span class="lungo">Pianta un seme</span><span class="corto">Semina</span></button>
@@ -95,6 +97,12 @@
   <div id="luogo-scena"><div id="luogo-fondo"></div><div id="luogo-lui"><div id="luogo-corpo"></div><div id="luogo-schiuma" aria-hidden="true"></div></div><div id="luogo-davanti" aria-hidden="true"></div><p id="luogo-nuvola" role="status" hidden></p><div id="luogo-nome"></div></div>
   <div id="luogo-basso"><p id="luogo-errore" role="alert"></p><div id="luogo-piano"></div></div>
   <nav id="luogo-voci" aria-label="Luoghi"></nav>
+</dialog>
+
+<dialog id="viaggi" aria-label="Viaggi e desideri">
+  <div id="viaggi-alto"></div>
+  <div id="viaggi-scena"><div id="viaggi-fondo"></div><div id="viaggi-mappa"></div></div>
+  <div id="viaggi-basso"><p id="viaggi-errore" role="alert"></p><div id="viaggi-piano"></div><nav id="viaggi-voci" aria-label="Pagine"></nav></div>
 </dialog>
 
 <dialog id="dono" aria-labelledby="dono-titolo"><div id="dono-corpo"></div><p class="errore" role="alert"></p>

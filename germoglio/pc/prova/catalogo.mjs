@@ -11,7 +11,7 @@ import { ARREDI, CIBI, gustiCibo } from '../../../giochi-server/comune/cura.js';
 import { House, localDay } from '../../../giochi-server/comune/house.js';
 import { emptyDay } from '../../../giochi-server/comune/growth.js';
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'prova', 'schermate'); mkdirSync(out, { recursive: true });
-const data = mkdtempSync(join(tmpdir(), 'germoglio-catalogo-')), args = process.argv.slice(2), PORT = Number(args.find((a) => a.startsWith("porta="))?.slice(6) ?? 9348), ora = args.find((a) => ["alba", "sera", "notte"].includes(a)) ?? "giorno";
+const data = mkdtempSync(join(tmpdir(), 'germoglio-catalogo-')), args = process.argv.slice(2), PORT = Number(args.find((a) => a.startsWith("porta="))?.slice(6) ?? 9356), ora = args.find((a) => ["alba", "sera", "notte"].includes(a)) ?? "giorno";
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), step = (t) => console.log(`${new Date().toISOString().slice(14, 19)} ${t}`);
 
 // ---------- un giardino con tre adulti e un cucciolo, un po' trascurati ----------

@@ -11,7 +11,7 @@ import { House, localDay } from '../../../giochi-server/comune/house.js';
 import { emptyDay } from '../../../giochi-server/comune/growth.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'prova', 'schermate'); mkdirSync(out, { recursive: true });
-const data = mkdtempSync(join(tmpdir(), 'germoglio-stampa-')), pezzi = resolve(process.argv[2] ?? join(tmpdir(), 'germoglio-pezzi')), PORT = 9347; mkdirSync(pezzi, { recursive: true });
+const data = mkdtempSync(join(tmpdir(), 'germoglio-stampa-')), pezzi = resolve(process.argv[2] ?? join(tmpdir(), 'germoglio-pezzi')), PORT = 9355; mkdirSync(pezzi, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = Date.now(), garden = new House({ version: 2, devices: { io: { id: 'io', name: 'Prova', kind: 'pc', player: 'io', createdAt: now, days: {} } }, players: { io: { id: 'io', nick: 'Prova', createdAt: now, nascita: { g: 2, m: 7, a: 1990 } } }, people: {}, creatures: {}, collection: {}, records: {}, lastTick: now });
 for (const name of ['Peggy', 'Leo', 'Rosa', 'Ugo']) { const c = garden.plant({ name, seed: name.toLowerCase() }); for (let i = 1; i <= 50; i++) c.days[localDay(now - i * 864e5)] = { ...emptyDay(), usual: 5000, steps: 6000, acqua: 2, carezza: 3, games: 2 }; garden.settle(c); }

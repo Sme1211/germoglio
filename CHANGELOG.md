@@ -4,6 +4,20 @@ Dalla più recente alla più vecchia. I file di ogni versione sono nella [pagina
 
 **Da sapere, per tutte:** le prove sono fatte al computer, in formato telefono, tablet e PC. Fluidità, batteria e avvisi vanno ancora verificati su più apparecchi veri.
 
+## 1.1.0 - 27 dicembre 2026
+
+**Nuovo**
+- Viaggi: un adulto parte per Prato lungo, Bosco fitto, Lago basso o Vetta e torna dopo qualche ora con ricordi, semi, verdura e una storia. Carattere e gusti cambiano quello che trova.
+- Mensola dei ricordi, 24 da trovare, e diario di viaggio.
+- Desideri: al massimo tre al giorno in tutto il giardino. Traguardi: dodici, a quattro livelli.
+- Doni e scambi con un codice di sei caratteri, senza NFC e senza codice amico, su telefono, tablet e PC. Serve Internet.
+
+**Cambiato**
+- Negli scambi il codice viene per primo. Il tocco NFC compare solo sui telefoni che ce l'hanno.
+
+**Corretto**
+- Nell'app acqua, carezze e partite erano registrate al giorno in cui il seme era stato piantato: finiti i limiti di quel giorno, non facevano più crescere. Chi usa il server facoltativo aveva sul server le date giuste.
+
 ## 1.0.0 - 27 dicembre 2026
 
 **Nuovo**
