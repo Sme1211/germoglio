@@ -11,10 +11,11 @@ import { House, localDay } from '../../../giochi-server/comune/house.js';
 import { emptyDay } from '../../../giochi-server/comune/growth.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'prova', 'schermate'); mkdirSync(out, { recursive: true });
-const data = mkdtempSync(join(tmpdir(), 'germoglio-viaggi-')), PORT = process.argv.includes('chiaro') ? 9378 : 9377, foto = process.argv.includes('chiaro') ? 'viaggi-chiaro' : 'viaggi', wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const data = mkdtempSync(join(tmpdir(), 'germoglio-viaggi-')), PORT = process.argv.includes('maggio') ? 9379 : process.argv.includes('chiaro') ? 9378 : 9377, foto = process.argv.includes('maggio') ? 'viaggi-maggio' : process.argv.includes('chiaro') ? 'viaggi-chiaro' : 'viaggi', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- quattro adulti e un cucciolo; uno è tornato, uno è via ----------
-const H = 3600e3, now = Date.now(), g = new House({ version: 2, devices: { io: { id: 'io', name: 'Prova', kind: 'pc', player: 'io', createdAt: now, days: {} } }, players: { io: { id: 'io', nick: 'Prova', createdAt: now, nascita: { g: 2, m: 7, a: 1990 } } }, people: {}, creatures: {}, collection: {}, records: {}, lastTick: now });
+// maggio: la stessa prova in una mattina di primavera, con il tema chiaro. Servono le foto belle.
+const maggio = process.argv.includes('maggio'), H = 3600e3, now = maggio ? new Date('2027-05-20T10:30').getTime() : Date.now(), g = new House({ version: 2, devices: { io: { id: 'io', name: 'Prova', kind: 'pc', player: 'io', createdAt: now, days: {} } }, players: { io: { id: 'io', nick: 'Prova', createdAt: now, nascita: { g: 2, m: 7, a: 1990 } } }, people: {}, creatures: {}, collection: {}, records: {}, lastTick: now });
 for (const name of ['Peggy', 'Leo', 'Rosa', 'Timo']) { const c = g.plant({ name, seed: name.toLowerCase() }); c.plantedAt = now - 60 * 864e5; for (let i = 1; i <= 50; i++) c.days[localDay(now - i * 864e5)] = { ...emptyDay(), usual: 5000, steps: 6000, acqua: 2, carezza: 3, games: 2 }; g.settle(c); c.bisogni = { at: now, linfa: 88, freschezza: 90, riposo: 84, allegria: 80 }; }
 const o = g.plant({ name: 'Oliva', seed: 'oliva' }); o.plantedAt = now - 6 * 864e5; for (let i = 1; i <= 4; i++) o.days[localDay(now - i * 864e5)] = { ...emptyDay(), usual: 5000, steps: 6000, acqua: 2, carezza: 3, games: 2 }; g.settle(o); o.bisogni = { at: now, linfa: 88, freschezza: 90, riposo: 84, allegria: 80 };
 const [peggy, leo, rosa] = Object.values(g.state.creatures), R = (da, n = 1) => ({ at: now - 9 * 864e5, da, n });
@@ -42,7 +43,9 @@ try {
   child = spawn(createRequire(import.meta.url)('electron'), [root, `--user-data-dir=${data}`, `--remote-debugging-port=${PORT}`, '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'], { env: { ...process.env, GERMOGLIO_PROVA: data }, stdio: 'ignore' });
   for (let i = 0; i < 60 && !ws; i++) { await wait(400); try { const [p] = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter((x) => x.url.startsWith('germoglio:')); const w = new WebSocket(p.webSocketDebuggerUrl); await new Promise((r, x) => { w.onopen = r; w.onerror = x; }); ws = w; } catch { /* non ancora */ } }
   ws.onmessage = (m) => { const d = JSON.parse(m.data); replies.get(d.id)?.(d); replies.delete(d.id); if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description); if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map((a) => a.description ?? a.value).join(' ')); };
-  await send('Runtime.enable'); await until('Boolean(window.Germoglio) && document.querySelectorAll(".vivo").length === 4', 'nel prato ci sono i quattro che non sono via');
+  await send('Runtime.enable');
+  if (maggio) { await send('Page.enable'); await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const V = Date, s = ${now} - V.now(); window.Date = class extends V { constructor(...a) { a.length ? super(...a) : super(V.now() + s); } static now() { return V.now() + s; } }; }` }); await send('Page.reload'); await wait(1500); }
+  await until('Boolean(window.Germoglio) && document.querySelectorAll(".vivo").length === 4', 'nel prato ci sono i quattro che non sono via');
   // Di giorno si guarda con il tema chiaro, com'è per chi gioca di giorno: node prova/viaggi.mjs chiaro
   if (process.argv.includes('chiaro')) { await js("import('/tema.js').then((m) => m.scegliTema('chiaro'))"); await js("import('/viaggi.js').then(() => 1)"); }
   await size(390, 844); await wait(900); await snap('giardino'); assert.match(await js("document.querySelector('#apri-viaggi').dataset.attese"), /^[1-9]/);

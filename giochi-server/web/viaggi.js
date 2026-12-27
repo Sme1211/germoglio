@@ -20,6 +20,8 @@ const POSTI = { prato: [24, 72], bosco: [70, 56], lago: [27, 38], vetta: [73, 16
 const SENTIERO = 'M10 104C18 90 28 84 24 72S52 64 70 56S62 42 27 38S50 22 73 16';
 const ora = (t) => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 const giorno = (t) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+/** Con l'articolo davanti: il 3 maggio, l'8 maggio, l'11 maggio. */
+const ilGiorno = (t) => `${[8, 11].includes(new Date(t).getDate()) ? 'l\'' : 'il '}${giorno(t)}`;
 const gocce = (n) => `<span class="gocce">${n}${GOCCIA}</span>`;
 
 let ui = null, voce = 'viaggi', meta = null, chi = null, merenda = null, aperto = null, guardato = null, fatto = {}, occupato = false;
@@ -121,7 +123,7 @@ const PIANI = {
   ricordi() {
     const s = v(), avuti = Object.keys(s.ricordi).length, k = guardato && s.ricordi[guardato] ? guardato : null, r = k && s.ricordi[k];
     return `<p>${avuti} su ${Object.keys(RICORDI).length}. ${avuti ? 'Tocca un ricordo per rileggere la sua storia.' : 'La mensola aspetta il primo viaggio.'}</p>
-      ${Object.keys(METE).map((m) => `<h4>${METE[m].nome}</h4><div class="mensola">${Object.keys(RICORDI).filter((x) => RICORDI[x].meta === m).map((x) => (s.ricordi[x] ? `<button data-ricordo="${x}" aria-pressed="${x === k}" aria-label="${esc(RICORDI[x].nome)}">${accesa(RICORDO[x])}</button>` : `<span class="ignoto" role="img" aria-label="Da trovare">${RICORDO[x]}</span>`)).join('')}</div>${k && RICORDI[k].meta === m ? `<div class="didascalia" role="status"><b>${esc(RICORDI[k].nome)}</b><p>${esc(RICORDI[k].testo)}. ${r.da ? `Trovato da ${esc(r.da)} il ${giorno(r.at)}` : `Trovato il ${giorno(r.at)}`}${r.n > 1 ? `, e altre ${r.n - 1} volte` : ''}.</p></div>` : ''}`).join('')}
+      ${Object.keys(METE).map((m) => `<h4>${METE[m].nome}</h4><div class="mensola">${Object.keys(RICORDI).filter((x) => RICORDI[x].meta === m).map((x) => (s.ricordi[x] ? `<button data-ricordo="${x}" aria-pressed="${x === k}" aria-label="${esc(RICORDI[x].nome)}">${accesa(RICORDO[x])}</button>` : `<span class="ignoto" role="img" aria-label="Da trovare">${RICORDO[x]}</span>`)).join('')}</div>${k && RICORDI[k].meta === m ? `<div class="didascalia" role="status"><b>${esc(RICORDI[k].nome)}</b><p>${esc(RICORDI[k].testo)}. ${r.da ? `Trovato da ${esc(r.da)} ${ilGiorno(r.at)}` : `Trovato ${ilGiorno(r.at)}`}${r.n > 1 ? (r.n === 2 ? ', e un\'altra volta' : `, e altre ${r.n - 1} volte`) : ''}.</p></div>` : ''}`).join('')}
       ${s.diario.length ? `<h3>Diario di viaggio</h3>${s.diario.slice(0, 12).map((p) => `<article><b>${esc(p.nome)}, ${METE[p.meta].nome}</b><small>${giorno(p.at)}</small><p>${esc(p.storia)}</p></article>`).join('')}` : ''}`;
   },
 };
