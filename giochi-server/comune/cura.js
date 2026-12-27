@@ -55,8 +55,9 @@ const NORMALE = {
   bruco: 25, palleggi: 31, talpe: 84, lucciole: 68, pozzanghere: 523, aquilone: 54, soffione: 16, annaffia: 33, memoria: 57, bruchi: 69, lumache: 214,
   fiume: 5, zen: 5, suoni: 5, cerchi: 12, sassi: 6, mandala: 30, respiro: 12, 'ninna-nanna': 40, rugiada: 40, apine: 40, corda: 40,
 };
+export const normale = (gioco) => NORMALE[gioco] ?? 50;
 /** Gocce per una partita: 12 se è andata come al solito, al massimo 30, almeno 3. */
-export const gocce = (gioco, punti) => (punti > 0 ? Math.min(30, 3 + Math.round((9 * punti) / (NORMALE[gioco] ?? 50))) : 0);
+export const gocce = (gioco, punti) => (punti > 0 ? Math.min(30, 3 + Math.round((9 * punti) / normale(gioco))) : 0);
 
 /** Merenda sfama davvero: un punto di linfa ogni tre bocconi, più quattro. Una partita normale vale un pranzo, mai due. */
 export const pasto = (gioco, punti) => (gioco === 'merenda' && punti > 0 ? Math.min(45, 4 + Math.round(punti / 3)) : 0);
@@ -90,6 +91,8 @@ export const pronta = (p) => p.at + CIBI[p.seme].ore * ORA * (p.acqua ? 0.75 : 1
 const voce = (catalogo, k, che) => { if (!Object.hasOwn(catalogo, k ?? '')) throw new GardenError(`${che} non c'è`); return catalogo[k]; };
 function togli(sacco, k, errore) { if (!sacco[k]) throw new GardenError(errore, 409); if (!--sacco[k]) delete sacco[k]; }
 function paga(cura, costo) { if (cura.rugiada < costo) throw new GardenError(`Servono ${costo} gocce di rugiada, ne hai ${cura.rugiada}. Si vincono ai giochi`, 409); cura.rugiada -= costo; }
+/** Prende dalla dispensa la merenda di chi parte. */
+export function prendi(cura, cibo) { voce(CIBI, cibo, 'Questo cibo'); togli(cura.dispensa, cibo, `In dispensa non c'è: ${CIBI[cibo].nome.toLowerCase()}`); }
 const posto = (n) => { if (!Number.isInteger(n) || n < 0 || n >= POSTI_ORTO) throw new GardenError('Quel posto nell\'orto non c\'è'); return n; };
 
 /** Tutte le azioni di cura, come viaggiano dagli schermi al giardino. */

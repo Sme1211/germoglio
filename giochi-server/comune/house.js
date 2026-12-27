@@ -15,11 +15,14 @@ import { genomeOf, openEnvelope, ownerOf } from './busta.js';
 import * as S from './serra.js';
 import { semeFesta } from './feste-semi.js';
 import * as C from './cura.js';
+import * as V from './viaggi.js';
+import * as D from './desideri.js';
 import { compleannoDa } from './compleanno.js';
 
 export { GardenError, cleanName };
 
 export const GARDEN = 'giardino';
+export { VIAGGIO } from './viaggi.js';
 /** Quanti Germogli non ancora adulti si possono crescere insieme. */
 export const MAX_GROWING = 3;
 const HOUR = 3600_000;
@@ -54,6 +57,11 @@ export class House {
     this.state.trades ??= {}; // gli scambi già fatti: ripeterli non cambia niente
     this.state.cura = C.apriCura(this.state.cura);
     this.state.serra = S.apriSerra(this.state.serra, randomHex(6));
+    this.state.viaggi = V.apriViaggi(this.state.viaggi);
+    this.state.desideri = D.apriDesideri(this.state.desideri);
+    // Chi risulta in viaggio e chi ha un biglietto devono essere gli stessi: nessuno resta per strada.
+    for (const id of Object.keys(this.state.viaggi.via)) if (this.state.creatures[id]?.place !== V.VIAGGIO) delete this.state.viaggi.via[id];
+    for (const c of this.list()) if (c.place === V.VIAGGIO && !this.state.viaggi.via[c.id]) c.place = GARDEN;
     for (const c of this.list()) if (!C.sani(c.bisogni)) { delete c.bisogni; delete c.nido; }
     for (const p of Object.values(this.state.players)) if (p.nascita) delete p.nascita.a; // fino alla 0.13 si chiedeva anche l'anno
     this.weather = null;
@@ -104,6 +112,77 @@ export class House {
     };
     const m = choose(mother, 'femmina', 'una femmina adulta'), f = choose(father, 'maschio', 'un maschio adulto');
     return { genome: crossGenomes(m.genome, f.genome, seed ? String(seed).slice(0, 40) : randomHex(6)), parents: [m.id, f.id] };
+  }
+
+  // ---------- i viaggi (regole in viaggi.js) ----------
+  /** parti: un adulto va in un posto della mappa. torna: lo si richiama prima. zaino: si apre quello che ha portato. */
+  viaggio(a, device) {
+    this.tick();
+    const { viaggi: v, cura } = this.state, now = this.now();
+    if (a.k === 'zaino') return this.apriZaino(a);
+    const c = this.get(a.id);
+    if (a.k === 'torna') {
+      const x = v.via[c.id]; if (!x) throw new GardenError(`${c.name} non è in viaggio`, 409);
+      this.arriva(c, x, now, true); return { creature: this.view(c) };
+    }
+    if (!/^[0-9a-f]{12}$/.test(a.sorte)) throw new GardenError('Viaggio non valido');
+    const { dorme, ...bisogni } = C.adesso(c, now);
+    V.controlla(v, c, a.meta, { qui: c.place === GARDEN || c.place === device?.id, dorme, bisogni, poco: C.POCO });
+    let merenda = 0; if (a.merenda) { C.prendi(cura, a.merenda); merenda = V.merendaDi(c.genome, a.merenda); if (merenda === 2) (c.assaggi ??= {})[a.merenda] = 1; }
+    if (c.place === GARDEN) this.homeTime(c, now, this.state.lastTick, -1);
+    c.place = V.VIAGGIO; v.via[c.id] = { meta: a.meta, da: now, a: now + V.durata(c.genome, a.meta), sorte: a.sorte, ...(merenda && { merenda }) };
+    this.segna('viaggio', { id: c.id, cosa: a.meta });
+    return { creature: this.view(c), torna: v.via[c.id].a };
+  }
+  /** Chi ha finito il giro rientra da solo, all'ora giusta anche se il gioco era chiuso. */
+  rientri() {
+    const now = this.now();
+    for (const [id, x] of Object.entries(this.state.viaggi.via)) if (x.a <= now && this.state.creatures[id]) this.arriva(this.state.creatures[id], x, x.a);
+  }
+  arriva(c, { meta, sorte, merenda }, at, presto = false) {
+    const v = this.state.viaggi, b = C.adesso(c, at); delete v.via[c.id];
+    c.place = GARDEN; this.homeTime(c, at, this.state.lastTick, 1);
+    // Per strada ha mangiato bacche e dormito sotto un cespuglio: si torna sempre contenti.
+    c.bisogni = { at: Math.max(at, c.bisogni?.at ?? 0), linfa: Math.max(b.linfa, 60), freschezza: Math.max(b.freschezza, 40), riposo: Math.max(b.riposo, 55), allegria: Math.max(b.allegria, 90) };
+    v.zaini.push({ id: c.id, meta, at, sorte, ...(merenda && { merenda }), ...(presto && { presto }) });
+    if (!presto) v.fatti[meta] = (v.fatti[meta] ?? 0) + 1;
+  }
+  apriZaino({ id, sorte }) {
+    const { viaggi: v, cura, serra } = this.state, i = v.zaini.findIndex((x) => x.id === id && (!sorte || x.sorte === sorte)), x = v.zaini[i], c = this.known(id);
+    if (!x || !c) throw new GardenError('Questo zaino è già stato aperto', 409);
+    const r = V.zaino(x, c.genome, c.name, v.ricordi), seme = r.cose.some((y) => y.tipo === 'germoglio');
+    if (seme && S.occupati(serra) >= S.POSTI_SERRA) throw new GardenError('Nello zaino c\'è un seme di Germoglio, ma la serra è piena: piantane uno, poi aprilo', 409);
+    v.zaini.splice(i, 1);
+    for (const y of r.cose) {
+      if (y.tipo === 'ricordo') { const q = (v.ricordi[y.cosa] ??= { at: x.at, da: c.name, n: 0 }); q.n++; cura.rugiada += y.n; }
+      if (y.tipo === 'semi') cura.semi[y.cosa] = (cura.semi[y.cosa] ?? 0) + y.n;
+      if (y.tipo === 'cibo') cura.dispensa[y.cosa] = (cura.dispensa[y.cosa] ?? 0) + y.n;
+      if (y.tipo === 'rugiada') cura.rugiada += y.n;
+      if (y.tipo === 'germoglio') { const nome = S.nome10(`viaggio:${x.sorte}`); y.cosa = `viaggio-${nome}`; S.posa(serra, { id: nome, chiave: y.cosa, at: x.at, parents: [], genome: newGenome(`viaggio-${x.sorte}`) }); }
+    }
+    V.scrivi(v, { at: x.at, id, nome: c.name, meta: x.meta, storia: r.storia, ricordi: r.cose.filter((y) => y.tipo === 'ricordo').map((y) => y.cosa) });
+    return { ...r, meta: x.meta, nome: c.name };
+  }
+  /** Con chi è via non si può fare niente finché non torna. */
+  presente(c) { if (c.place === V.VIAGGIO) throw new GardenError(`${c.name} è in viaggio: aspetta che torni, o richiamalo`, 409); return c; }
+  viaggiView() {
+    const v = this.state.viaggi, fatti = V.quanti(v);
+    return { fatti, massimo: V.MAX_VIA, mete: Object.keys(V.METE).map((k) => ({ k, mancano: V.mancano(v, k), fatti: v.fatti[k] ?? 0 })), ricordi: v.ricordi, diario: v.diario,
+      via: Object.entries(v.via).map(([id, { meta, da, a }]) => ({ id, meta, da, a })), zaini: v.zaini.map(({ id, meta, at, sorte }) => ({ id, meta, at, sorte, nome: this.known(id)?.name ?? '' })) };
+  }
+
+  // ---------- desideri e traguardi (regole in desideri.js) ----------
+  /** I desideri di oggi, o del giorno in cui è successa un'azione che arriva in ritardo. */
+  desideri() { const oggi = localDay(this.now()); return D.lista(this.state.desideri, oggi, this.state.serra.sale, this.list().filter((c) => c.place !== V.VIAGGIO && localDay(c.plantedAt) <= oggi), this.state); }
+  segna(tipo, evento = {}) {
+    const d = this.state.desideri; if (tipo === 'raccolto') d.conti.raccolti++;
+    this.state.cura.rugiada += D.segna(d, this.desideri(), { ...evento, tipo }, this.now());
+  }
+  premio(a) { this.tick(); const dai = D.premio(this.state, a); this.state.cura.rugiada += dai; return { dai }; }
+  desideriView() {
+    // Chi nel frattempo è andato in un altro giardino non chiede più niente.
+    const oggi = this.desideri().filter((x) => this.state.creatures[x.id]);
+    return { giorno: localDay(this.now()), oggi: oggi.map(D.mostra), tutti: D.PREMIO_TUTTI, traguardi: D.traguardi(this.state) };
   }
 
   // ---------- la serra dei semi (regole in serra.js) ----------
@@ -174,12 +253,13 @@ export class House {
 
   care(id, type) {
     this.tick();
-    const c = this.get(id);
+    const c = this.presente(this.get(id));
     if (!Object.hasOwn(G.CARE_LIMIT, type)) throw new GardenError('Cura sconosciuta');
     const day = this.day(c, localDay(this.now()));
     const counted = day[type] < G.CARE_LIMIT[type];
     if (counted) day[type]++;
     this.touch(c, type);
+    this.segna(type, { id });
     this.settle(c);
     return { counted, left: G.CARE_LIMIT[type] - day[type] };
   }
@@ -197,9 +277,10 @@ export class House {
   tend(a) {
     this.tick();
     const now = this.now(), { cura } = this.state, thing = C.cose(cura, a, now);
-    if (thing) return thing;
+    if (thing) { if (a.k === 'raccogli') this.segna('raccolto'); return thing; }
     if (!['cibo', 'bagno', 'nanna', 'tisana'].includes(a.k)) throw new GardenError('Cura sconosciuta');
-    const c = this.get(a.id), r = C.gesto(cura, c, a, now);
+    const c = this.presente(this.get(a.id)), r = C.gesto(cura, c, a, now);
+    if (a.k !== 'nanna' || a.si) this.segna(a.k, { id: c.id, cosa: a.cibo ?? a.tisana ?? '' });
     this.settle(c);
     return { ...r, creature: this.view(c) };
   }
@@ -231,7 +312,7 @@ export class House {
   /** Una partita: le prime del giorno fanno crescere, le altre sono solo divertimento. Il record è di tutto il giardino. */
   play(id, game, points = 0, by = null) {
     this.tick();
-    const c = this.get(id);
+    const c = this.presente(this.get(id));
     const rules = GAMES.find((x) => x.key === game);
     if (!rules) throw new GardenError('Gioco sconosciuto');
     if (!Number.isFinite(points) || points < 0 || points > 100_000) throw new GardenError('Punteggio non valido');
@@ -243,6 +324,7 @@ export class House {
     const pasto = C.pasto(game, points) ? Math.max(0, Math.round(C.adesso(c, this.now()).linfa - prima)) : null;
     const rugiada = C.gocce(game, points);
     this.state.cura.rugiada += rugiada;
+    this.segna('gioco', { id, cosa: game, punti: points });
     const best = this.state.records[game];
     const record = points > (best?.points ?? 0);
     if (record) this.state.records[game] = { points: Math.floor(points), at: this.now(), by, who: c.id };
@@ -254,8 +336,9 @@ export class House {
   move(id, place, device) {
     this.tick();
     const c = this.get(id);
-    if (place === GARDEN) { this.goHome(c); return c; }
+    if (place === GARDEN) { this.presente(c); this.goHome(c); return c; }
     if (place !== 'con-me') throw new GardenError('Destinazione sconosciuta');
+    this.presente(c);
     if (c.place !== GARDEN && c.place !== device.id) throw new GardenError(`${c.name} è già in giro con un altro dispositivo`, 409);
     if (c.place === device.id) return c;
     for (const other of this.list()) if (other.place === device.id) this.goHome(other);
@@ -266,6 +349,7 @@ export class House {
   goHome(c) {
     if (c.place === GARDEN) return;
     c.place = GARDEN;
+    delete this.state.viaggi.via[c.id]; // uno scambio già deciso lo fa rientrare
     this.homeTime(c, this.now(), this.state.lastTick, 1);
   }
   /** Le ore nel giardino tra due momenti già passati: servono quando un'azione arriva in ritardo. */
@@ -315,7 +399,7 @@ export class House {
         // Il sonno è tuo, non di un Germoglio: lo sanno tutti, e non fa crescere nessuno.
         if (day && k !== 'sleepMinutes') day[k] = Math.min(caps[k] ?? Infinity, day[k] + saved[k] - was);
       }
-      for (const k of ['acqua', 'carezza']) if (day && date === today && saved[k] > (before[k] ?? 0)) this.touch(c, k);
+      for (const k of ['acqua', 'carezza']) if (day && date === today && saved[k] > (before[k] ?? 0)) { this.touch(c, k); for (let i = Math.min(3, saved[k] - (before[k] ?? 0)); i > 0; i--) this.segna(k, { id: c.id }); }
       device.days[date] = saved;
       // Orologio e telefono della stessa persona contano la stessa passeggiata: per la media vale il più alto.
       const who = this.person(device.player);
@@ -424,14 +508,19 @@ export class House {
     if (a.k === 'passi') return this.walk(device, a.giorni);
     if (a.k === 'nascita') return this.born(device, a);
     if (C.CURE.includes(a.k)) return this.tend(a);
+    if (a.k === 'premio') return this.premio(a);
     if (String(a.k).startsWith('serra-')) return this.serra(a, by);
     if (!/^[0-9a-f]{10}$/.test(a.id)) throw new GardenError('Germoglio non valido');
     if (a.k === 'seme') return this.plant({ id: a.id, name: a.nome, seed: a.seme, by });
     if (a.k === 'incrocio') return this.cross({ id: a.id, name: a.nome, seed: a.seme, mother: a.madre, father: a.padre, by });
     if (a.k === 'dona') return this.give(a, device, by);
     if (a.k === 'ricevi') return this.receive(a, by);
+    // Lo zaino di chi nel frattempo è stato donato resta qui.
+    if (a.k === 'zaino') return this.viaggio(a, device);
     const c = this.get(a.id);
-    if (this.past < c.plantedAt) this.past = c.plantedAt;
+    // Solo per le azioni che arrivano in ritardo: da vuoto, "past" vale adesso.
+    if (this.past !== null && this.past < c.plantedAt) this.past = c.plantedAt;
+    if (a.k === 'parti' || a.k === 'torna') return this.viaggio(a, device);
     if (a.k === 'cura') return this.care(a.id, a.tipo);
     if (a.k === 'gioco') return this.play(a.id, a.gioco, a.punti, by);
     if (a.k === 'nome') return this.rename(a.id, a.nome);
@@ -456,7 +545,7 @@ export class House {
   tick() {
     const now = this.clock();
     let from = this.state.lastTick;
-    if (this.past !== null || now <= from) return false;
+    if (this.past !== null || now <= from) { this.rientri(); return false; }
     let crossed = false;
     while (from < now) {
       const to = Math.min(now, nextMidnight(from));
@@ -474,6 +563,7 @@ export class House {
       from = to;
     }
     this.state.lastTick = now;
+    this.rientri();
     for (const c of this.list()) this.settle(c);
     this.germoglia();
     return crossed;
@@ -525,7 +615,7 @@ export class House {
       quirk: n.quirk, saying: n.saying, likes: LIKES.map((k) => ({ key: k, text: c.known?.[k] ? likes[k] : null })),
       looks: c.looks, points: t.points, progress: round2(G.stageProgress(t.points, c.stage)),
       hint: c.stage < 3 ? G.hintFor(t.axes) : null, axes: tidy(t.axes), sum: tidy(t.sum),
-      place: c.place === GARDEN ? { id: GARDEN, name: 'Giardino' } : { id: c.place, name: device?.name ?? 'In viaggio' },
+      place: c.place === GARDEN ? { id: GARDEN, name: 'Giardino' } : { id: c.place, name: V.METE[this.state.viaggi.via[c.id]?.meta]?.nome ?? device?.name ?? 'In viaggio' },
       bisogni: Object.fromEntries(Object.entries(needs).map(([k, v]) => [k, Math.round(v)])), dorme, assaggi: C.assaggi(c),
       today: { steps: d.steps, water: G.CARE_LIMIT.acqua - d.acqua, pets: G.CARE_LIMIT.carezza - d.carezza, games: G.GAME_LIMIT - d.games },
       phases: c.phases.map((p) => ({ ...p, sum: tidy(p.sum), axes: tidy(p.axes) })),
@@ -551,7 +641,7 @@ export class House {
     return Object.fromEntries(Object.entries(this.state.records).map(([game, r]) => [game, { points: r.points, at: r.at, by: this.state.players[r.by]?.nick ?? null, who: this.known(r.who)?.name ?? null }]));
   }
   snapshot() {
-    return { now: this.now(), weather: this.currentWeather(), records: this.records(), cura: this.curaView(), serra: this.serraView(), maxGrowing: MAX_GROWING, players: Object.keys(this.state.players).length, creatures: this.list().sort((a, b) => a.plantedAt - b.plantedAt).map((c) => this.view(c)),
+    return { now: this.now(), weather: this.currentWeather(), records: this.records(), cura: this.curaView(), serra: this.serraView(), viaggi: this.viaggiView(), desideri: this.desideriView(), maxGrowing: MAX_GROWING, players: Object.keys(this.state.players).length, creatures: this.list().sort((a, b) => a.plantedAt - b.plantedAt).map((c) => this.view(c)),
       donated: Object.values(this.state.donated).sort((a, b) => b.given.at - a.given.at).map((c) => ({ ...this.view(c), mood: 'felice', wear: null, place: { id: 'donato', name: c.given.to } })) };
   }
 }

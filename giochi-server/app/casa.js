@@ -64,6 +64,8 @@ const ACTIONS = [
   [/^\/api\/incroci$/, (_, b) => ({ k: 'incrocio', id: randomHex(5), seme: b.seme ?? randomHex(6), nome: b.nome, madre: b.madre, padre: b.padre })],
   [/^\/api\/cura$/, (_, b) => ({ ...b })],
   [/^\/api\/serra$/, (_, { fa, ...b }) => ({ ...b, k: `serra-${fa}`, ...(fa === 'metti' && { id: randomHex(5), seme: b.seme ?? randomHex(6) }) })],
+  [/^\/api\/viaggi$/, (_, { fa, ...b }) => ({ ...b, k: fa, ...(fa === 'parti' && { sorte: randomHex(6) }) })],
+  [/^\/api\/desideri$/, (_, b) => ({ ...b, k: 'premio' })],
   // Donare e ricevere non hanno un indirizzo: li decide solo uno scambio finito.
   [/^\/api\/germogli\/([0-9a-f]+)\/(cura|gioco|nome|luogo)$/, (m, b) => ({ ...b, k: m[2], id: m[1] })],
 ];
@@ -338,7 +340,7 @@ export const casa = {
     for (const [pattern, make] of ACTIONS) {
       const m = pattern.exec(path);
       if (!m) continue;
-      const a = make(m, body), r = act(a), id = a.k === 'serra-metti' ? null : a.k === 'serra-pianta' ? r.id : a.id;
+      const a = make(m, body), r = act(a), id = a.k === 'serra-metti' || a.k === 'zaino' ? null : a.k === 'serra-pianta' ? r.id : a.id;
       return { ...(r.genome ? {} : r), ...(id && { creature: house.view(house.get(id)) }) };
     }
     // Prima di uscire si racconta a casa quello che resta: dopo, su questo telefono non c'è più niente.
