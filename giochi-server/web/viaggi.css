@@ -34,6 +34,10 @@
 #viaggi article{border-left:4px solid var(--sole);padding:2px 0 2px 14px}#viaggi article b,#viaggi article small{display:block}#viaggi article small{font-size:14px;color:var(--nebbia)}#viaggi article p{margin:4px 0 0}
 #viaggi .storia{font-size:18px;line-height:1.45}.trovate>div{animation:trovata .5s both;animation-delay:calc(var(--i) * .16s)}.trovate svg{width:64px;height:64px}.trovate .nuovo{border-color:var(--sole)}@keyframes trovata{from{opacity:0;transform:translateY(14px) scale(.9)}}
 #scheda .voglia{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;margin:0 0 10px;font-weight:600}
+.tornato b,.desiderio b{overflow-wrap:anywhere}
+/* Telefoni stretti: le gocce sotto il tasto, così il desiderio ha posto per le parole lunghe. */
+@media(max-width:420px){.desiderio{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px}.desiderio>svg,.desiderio p{grid-row:1/3}.desiderio .gocce{grid-column:3;grid-row:2;justify-content:center;align-self:start}.desiderio>button,.desiderio>strong{grid-column:3;grid-row:1;align-self:end;justify-self:center}}
+@media(max-width:359px){#viaggi-alto{gap:6px}#viaggi-alto h2{font-size:21px}#viaggi-alto button{padding-left:10px;padding-right:10px}}
 /* Il codice di uno scambio */
 .codice.grande{font-size:clamp(46px,14vw,68px);text-align:center;margin:10px 0;letter-spacing:.1em}
 .attesa-codice{display:flex;justify-content:center;gap:10px;margin:14px 0}.attesa-codice i{width:12px;height:12px;border-radius:50%;background:var(--foglia);animation:attesa 1.4s ease-in-out infinite}.attesa-codice i:nth-child(2){animation-delay:.2s}.attesa-codice i:nth-child(3){animation-delay:.4s}@keyframes attesa{0%,70%,100%{opacity:.25;transform:none}35%{opacity:1;transform:translateY(-5px)}}

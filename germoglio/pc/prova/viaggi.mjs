@@ -9,6 +9,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { House, localDay } from '../../../giochi-server/comune/house.js';
 import { emptyDay } from '../../../giochi-server/comune/growth.js';
+import { CIBI, TISANE } from '../../../giochi-server/comune/cura.js';
+import { TIPI } from '../../../giochi-server/comune/desideri.js';
+import { GAMES } from '../../../giochi-server/comune/games.js';
+import { METE } from '../../../giochi-server/comune/viaggi.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'prova', 'schermate'); mkdirSync(out, { recursive: true });
 const data = mkdtempSync(join(tmpdir(), 'germoglio-viaggi-')), PORT = process.argv.includes('maggio') ? 9379 : process.argv.includes('chiaro') ? 9378 : 9377, foto = process.argv.includes('maggio') ? 'viaggi-maggio' : process.argv.includes('chiaro') ? 'viaggi-chiaro' : 'viaggi', wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,6 +74,15 @@ try {
   await click('[data-voce=traguardi]'); await snap('traguardi'); await ordine('traguardi'); const prima = await js("document.querySelectorAll('[data-premio]').length"); assert.ok(prima > 0); await click('[data-premio]'); await wait(300); await ordine('traguardi dopo il premio');
   await click('[data-voce=ricordi]'); await click('[data-ricordo=aquilone]'); await snap('ricordi'); await ordine('ricordi'); await js("document.querySelector('#viaggi-piano').scrollTop = 9999"); await snap('diario');
   for (const [nome, l, a] of [['piccolo', 360, 640], ['tablet', 1200, 800], ['sdraiato', 844, 390], ['pc', 1440, 900]]) for (const voce of ['viaggi', 'desideri', 'traguardi', 'ricordi']) { await size(l, a, 1); await click(`[data-voce=${voce}]`); await js("document.querySelector('#viaggi-piano').scrollTop = 0"); await wait(200); await ordine(`${nome}, ${voce}`); if (voce === 'viaggi' || (voce === 'desideri' && nome === 'tablet')) await snap(`${nome}-${voce}`); }
+  // I desideri cambiano ogni giorno: qui si provano tutti i testi possibili, non solo quelli capitati oggi.
+  const cose = { cibo: Object.keys(CIBI), gioco: GAMES.map((g) => g.key), punti: GAMES.filter((g) => !g.calm).map((g) => g.key), tisana: Object.keys(TISANE), viaggio: Object.keys(METE) };
+  const testi = Object.entries(TIPI).flatMap(([k, t]) => (cose[k] ?? ['']).map((x) => t.testo(x) + (t.n > 1 ? `, 0 di ${t.n}` : ''))); assert.ok(testi.length > 60);
+  for (const [l, a] of [[320, 568], [360, 640], [390, 844], [430, 932], [844, 390], [1200, 800]]) {
+    await size(l, a, 1); await click('[data-voce=viaggi]'); await click('[data-voce=desideri]'); await wait(150);
+    await js(`(() => { const m = document.querySelector('.desiderio button').closest('.desiderio'); for (const t of ${JSON.stringify(testi)}) { const r = m.cloneNode(true); r.querySelector('p').lastChild.textContent = t; m.after(r); } })()`); await ordine(`tutti i desideri a ${l}`);
+    if (l === 360) { await js("document.querySelector('#viaggi-piano').scrollTop = 260"); await snap('piccolo-desideri'); }
+  }
+  await click('[data-voce=viaggi]');
   await click('[data-v=chiudi]'); await size(390, 844); await wait(300);
 
   // Da scheda a desiderio.

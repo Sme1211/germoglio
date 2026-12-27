@@ -14,7 +14,7 @@ export const AL_GIORNO = 3;
 const GIORNI = 14, TUTTI = 10;
 
 /** peso: quanto spesso. dai: le gocce. n: quante volte. cosa(rng, c, stato): cosa chiede, o null se non ha senso. testo: come lo dice la pagina. */
-const TIPI = {
+export const TIPI = {
   cibo: { peso: 5, dai: 10, cosa: (r) => r.pick(Object.keys(CIBI).filter((k) => CIBI[k].ore <= 5)), testo: (x) => `Vorrebbe ${CIBI[x].uno}` },
   gioco: { peso: 4, dai: 10, cosa: (r) => r.pick(GAMES).key, testo: (x) => `Ha voglia di giocare a ${gioco(x)}` },
   punti: { peso: 3, dai: 15, cosa: (r) => r.pick(GAMES.filter((g) => !g.calm)).key, testo: (x) => `Vuole fare almeno ${soglia(x)} punti a ${gioco(x)}` },
