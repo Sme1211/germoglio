@@ -1,0 +1,133 @@
+# Tutte le prove: regole e server, app Android con emulatore, programma per PC.
+name: prove
+
+# Solo a mano: scheda Actions, "Run workflow".
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regole:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: giochi-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm test
+      - run: bash -n deploy/installa.sh
+
+  orologio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: germoglio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test della logica
+        run: ./gradlew --no-daemon :core:test
+      - name: Compila l'APK dell'orologio
+        run: ./gradlew --no-daemon :orologio:assembleDebug
+      # Robolectric scarica Android da Maven Central, che a volte rifiuta i runner (429): si tiene da parte e si riprova.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('germoglio/orologio/build.gradle.kts') }}
+          restore-keys: robolectric-
+      - name: Disegna le schermate
+        run: for i in 1 2 3 4; do ./gradlew --no-daemon :orologio:testDebugUnitTest && exit 0; [ $i = 4 ] || sleep 60; done; exit 1
+      - run: cp orologio/build/outputs/apk/debug/orologio-debug.apk germoglio-orologio.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: germoglio-orologio-apk
+          path: germoglio/germoglio-orologio.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schermate-orologio
+          path: germoglio/orologio/build/schermate
+
+  telefono:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: germoglio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      # Da qui in poi la prova su un telefono finto, con un APK che cerca gli aggiornamenti sul computer di prova.
+      - name: Compila l'APK di prova
+        run: ./gradlew --no-daemon :telefono:assembleDebug -Pprova=http://10.0.2.2:8081/
+      - name: Il gioco dentro l'app è quello del repository
+        run: |
+          node ../giochi-server/app/pacchetto.mjs /tmp/gioco
+          unzip -q telefono/build/outputs/apk/debug/telefono-debug.apk 'assets/gioco/*' -d /tmp/apk
+          diff -r -x versione.json /tmp/gioco /tmp/apk/assets/gioco
+      # L'emulatore con Android 16 vuole 7,4 GB liberi e il runner ne ha 6,6: via gli strumenti che qui non servono.
+      - name: Fa posto sul disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Permette all'emulatore di usare il processore
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prova l'app sull'emulatore
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 300
+          disable-animations: true
+          # Il motore swiftshader muore disegnando il giardino (accesso a memoria non sua, sempre sulla stessa istruzione): qui si usa l'altro.
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: germoglio
+          script: node prova/telefono.mjs /tmp/schermate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schermate-telefono
+          path: /tmp/schermate
+
+  pc:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: germoglio/pc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - name: Crea l'installatore
+        run: npm run installatore
+      - name: Prova il programma impacchettato con il server vero
+        run: node prova/pc.mjs dist/win-unpacked/Germoglio.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: germoglio-pc
+          path: germoglio/pc/dist/germoglio-pc-*.exe

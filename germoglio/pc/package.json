@@ -1,0 +1,31 @@
+{
+  "name": "germoglio-pc",
+  "productName": "Germoglio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Germoglio per Windows: il giardino in una finestra e vicino all'orologio",
+  "author": "Loft 3D Game",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "gioco": "node ../../giochi-server/app/pacchetto.mjs gioco",
+    "start": "npm run gioco && electron .",
+    "test": "npm run gioco && node --test test/*.test.js",
+    "prova": "npm run gioco && node prova/pc.mjs",
+    "icone": "electron prova/icone.cjs",
+    "installatore": "npm run gioco && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.sme1211.germoglio.pc",
+    "productName": "Germoglio",
+    "files": ["src/**", "gioco/**", "risorse/**", "package.json"],
+    "electronLanguages": ["it", "en-US"],
+    "directories": { "output": "dist" },
+    "win": { "target": "nsis", "icon": "risorse/germoglio.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "germoglio-pc-${version}.exe", "deleteAppDataOnUninstall": false }
+  }
+}

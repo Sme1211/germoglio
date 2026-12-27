@@ -1,0 +1,41 @@
+// I minigiochi: nomi, regole in una riga e se sono calmi (quelli spingono verso la calma).
+// Il codice di ognuno sta in web/giochi-*.js; qui c'è solo quello che serve anche al server.
+// set dice in che gruppo sta nel menu (senza: movimento). Con wrist: si gioca solo sull'orologio (germoglio/core, Games.kt), perché usa polso e bordo dello schermo.
+/** Punteggio con la sua unità, al singolare quando serve. */
+export const scoreText = (g, n) => `${Math.round(n).toLocaleString('it-IT')} ${g.units[Math.round(n) === 1 ? 0 : 1]}`;
+export const GAMES = [
+  { key: 'merenda', name: 'Merenda', rule: 'Prendi la frutta al volo, lascia cadere sassi e scarpe. Quello che mangia sfama davvero', units: ['boccone', 'bocconi'] },
+  { key: 'rami', name: 'Su per i rami', rule: 'Muovi il dito per saltare di foglia in foglia, sempre più su', units: ['metro', 'metri'] },
+  { key: 'carriola', name: 'Carriola', rule: 'Tieni premuto per correre sulle colline, in aria ti pieghi', units: ['metro', 'metri'] },
+  { key: 'ninfee', name: 'Ninfee', rule: 'Salta corto a sinistra e lungo a destra, prima che la foglia affondi', units: ['ninfea', 'ninfee'] },
+  { key: 'rigori', name: 'Rigori', rule: 'Scorri il dito verso la porta e batti il riccio portiere', units: ['punto', 'punti'] },
+  { key: 'torre', name: 'Torre fiorita', rule: 'Tocca per posare il piano proprio sopra l\'altro', units: ['piano', 'piani'] },
+  { key: 'frutti', name: 'Tre in fila', rule: 'Scambia due frutti vicini e mettine tre in fila', units: ['frutto', 'frutti'], set: 'testa' },
+  { key: 'bolle', name: 'Bolle', rule: 'Mira, lancia e scoppia tre bolle dello stesso colore', units: ['bolla', 'bolle'], set: 'testa' },
+  { key: 'coppie', name: 'Coppie', rule: 'Gira le carte e trova quelle uguali', units: ['coppia', 'coppie'], set: 'testa' },
+  { key: 'vasi', name: 'Dov\'è finito?', rule: 'Segui il vaso con dentro il tuo Germoglio', units: ['volta', 'volte'], set: 'testa' },
+  { key: 'tris', name: 'Tris', rule: 'Mettine tre in riga prima della lumaca', units: ['punto', 'punti'], set: 'testa' },
+  { key: 'fioritura', name: 'Fioritura', rule: 'Scorri e unisci le piante uguali: dal seme al fiore più raro', units: ['punto', 'punti'], set: 'testa' },
+  { key: 'bruco', name: 'Bruco goloso', rule: 'Scorri il dito per girare e mangia le foglie senza morderti', units: ['foglia', 'foglie'] },
+  { key: 'palleggi', name: 'Palleggi', rule: 'Muovi il dito e tieni il pallone in aria con la testa', units: ['palleggio', 'palleggi'] },
+  { key: 'talpe', name: 'Talpe birichine', rule: 'Tocca le talpe appena spuntano, lascia stare le coccinelle', units: ['talpa', 'talpe'] },
+  { key: 'lucciole', name: 'Lucciole', rule: 'Tocca le lucciole prima che si spengano', units: ['lucciola', 'lucciole'] },
+  { key: 'pozzanghere', name: 'Pozzanghere', rule: 'Tocca per saltare le pozzanghere', units: ['metro', 'metri'] },
+  { key: 'aquilone', name: 'Aquilone', rule: 'Tieni premuto per salire, lascia per scendere', units: ['stella', 'stelle'] },
+  { key: 'soffione', name: 'Soffione', rule: 'Trascina per soffiare i semi sulla terra', units: ['seme', 'semi'] },
+  { key: 'annaffia', name: 'Annaffia', rule: 'Sposta la nuvola e bagna i vasi assetati', units: ['fiore', 'fiori'] },
+  { key: 'memoria', name: 'Campanelle', rule: 'Ascolta la melodia e ripetila', units: ['nota', 'note'], set: 'testa' },
+  { key: 'bruchi', name: 'Bruchi', rule: 'Falli scivolare via dalla foglia: diventano farfalle', units: ['farfalla', 'farfalle'] },
+  { key: 'lumache', name: 'Gara di lumache', rule: 'Tocca a ritmo per fare il tifo alla tua lumaca', units: ['punto', 'punti'] },
+  { key: 'fiume', name: 'Foglie sul fiume', rule: 'Una piccola meditazione: ogni pensiero che arriva, posalo su una foglia e lascialo andare', units: ['minuto', 'minuti'], calm: true },
+  { key: 'zen', name: 'Giardino zen', rule: 'Rastrella la sabbia con il dito, sposta i sassi, senza fretta', units: ['minuto', 'minuti'], calm: true },
+  { key: 'suoni', name: 'Suoni del giardino', rule: 'Mescola ruscello, pioggia, vento e grilli, poi ascolta', units: ['minuto', 'minuti'], calm: true },
+  { key: 'cerchi', name: 'Cerchi nell\'acqua', rule: 'Tocca l\'acqua piano: i cerchi suonano i boccioli e li fanno aprire', units: ['ninfea', 'ninfee'], calm: true },
+  { key: 'sassi', name: 'Sassi in equilibrio', rule: 'Trascina il sasso, trova il suo equilibrio e lascialo sulla pila', units: ['sasso', 'sassi'], calm: true },
+  { key: 'mandala', name: 'Mandala', rule: 'Disegna con il dito: ogni petalo si ripete tutto intorno', units: ['petalo', 'petali'], calm: true },
+  { key: 'respiro', name: 'Respiro', rule: 'Tieni premuto mentre inspiri, lascia mentre espiri', units: ['respiro', 'respiri'], calm: true },
+  { key: 'ninna-nanna', name: 'Ninna nanna', rule: 'Tocca quando la stella arriva nel cerchio e dondola la culla', units: ['stella', 'stelle'], calm: true },
+  { key: 'rugiada', name: 'Rugiada', rule: 'Inclina il polso e raccogli le gocce', units: ['goccia', 'gocce'], wrist: true },
+  { key: 'apine', name: 'Apine', rule: 'Gira il fiore verso le api', units: ['ape', 'api'], wrist: true },
+  { key: 'corda', name: 'Salta la corda', rule: 'Tocca quando la corda arriva ai piedi', units: ['salto', 'salti'], wrist: true },
+];

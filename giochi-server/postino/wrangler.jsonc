@@ -1,0 +1,13 @@
+{
+  "name": "germoglio-postino",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "postino.loft3dgame.online", "custom_domain": true }],
+  // LETTORE: chiave pubblica del server di casa che legge i suggerimenti. EMAIL_A (dove arrivano) sta solo su Cloudflare, come segreto.
+  "vars": { "LETTORE": "", "EMAIL_DA": "suggerimenti@loft3dgame.online" },
+  "send_email": [{ "name": "EMAIL" }],
+  // Un solo oggetto con memoria SQLite: è il tipo compreso nel piano gratuito.
+  "durable_objects": { "bindings": [{ "name": "CASELLA", "class_name": "Casella" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Casella"] }]
+}

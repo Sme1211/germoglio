@@ -1,0 +1,15 @@
+{
+  "name": "germoglio-postino",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Il postino degli scambi di Germogli via Internet (Cloudflare Workers, piano gratuito)",
+  "type": "module",
+  "scripts": {
+    "locale": "wrangler dev --port 8082",
+    "prova": "node prova.mjs",
+    "pubblica": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

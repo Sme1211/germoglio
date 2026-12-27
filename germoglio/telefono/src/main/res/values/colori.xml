@@ -1,0 +1,4 @@
+<resources>
+    <!-- Il bordo dietro alle barre di sistema quando il tema è chiaro: lo stesso avorio della pagina. -->
+    <color name="carta">#E9ECD9</color>
+</resources>

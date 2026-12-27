@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La tessera degli scambi: F0 seguito da GERMOGLIO in ASCII, come Tap.AID in core. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/tessera"
+    android:requireDeviceUnlock="false">
+    <aid-group
+        android:category="other"
+        android:description="@string/tessera">
+        <aid-filter android:name="F04745524D4F474C494F" />
+    </aid-group>
+</host-apdu-service>

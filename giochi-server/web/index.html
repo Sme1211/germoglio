@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a140f">
+<title>Germoglio</title>
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/giardino.css">
+<link rel="stylesheet" href="/luoghi.css">
+</head>
+<body>
+<main id="scena" aria-label="Il giardino">
+  <div id="cielo" aria-hidden="true"></div>
+  <div id="dietro" aria-hidden="true"></div>
+  <div id="fondali" aria-hidden="true"><canvas data-strato="monti"></canvas><canvas data-strato="boschi"></canvas><canvas data-strato="collina"></canvas></div>
+  <div id="vista"><div id="mondo">
+    <canvas id="terra" aria-hidden="true"></canvas>
+    <div id="arredi" aria-hidden="true"></div>
+    <div id="ciuffi" aria-hidden="true"></div>
+    <div id="feste" aria-hidden="true"></div>
+    <div id="prato"></div>
+  </div></div>
+  <div id="meteo" aria-hidden="true"></div>
+  <p id="vuoto" hidden>Il giardino aspetta il suo primo seme.</p>
+</main>
+<div id="dove" aria-hidden="true"></div>
+<header id="barra">
+  <h1>Germoglio</h1>
+  <span id="tempo" hidden></span>
+  <nav>
+    <button id="apri-giochi"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="14" width="40" height="22" rx="11"/><path d="M15 20V30M10 25H20"/><circle cx="31" cy="28" r="1.500"/><circle cx="37" cy="22" r="1.500"/></svg>Giochi</button>
+    <button id="apri-cura"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5C33 16 38 23 38 30A14 13.500 0 0 1 10 30C10 23 15 16 24 5Z"/><path d="M17 31A7 7 0 0 0 23 37"/></svg>Cura</button>
+    <button id="apri-trasferimenti"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 17H38M30 8L39 17L30 26M40 33H10M18 24L9 33L18 42"/></svg><span class="lungo">Trasferimenti</span><span class="corto">Sposta</span></button>
+    <button id="apri-erbario"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12C19 7 11 7 5 9V39C11 37 19 37 24 41C29 37 37 37 43 39V9C37 7 29 7 24 12ZM24 12V41"/></svg>Erbario</button>
+    <button id="apri-semina" class="si"><svg class="icona" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43V22M24 26C12 26 8 18 8 10C18 10 24 15 24 26ZM24 22C24 13 30 7 40 7C40 17 34 22 24 22Z"/></svg><span class="lungo">Pianta un seme</span><span class="corto">Semina</span></button>
+    <button id="apri-abbina">Entra</button>
+  </nav>
+</header>
+<div id="disponi" hidden><p role="status">Trascina gli oggetti dove vuoi</p><div class="riga"><button data-partenza>Com'era all'inizio</button><button class="si" data-fine>Fatto</button></div></div>
+<p id="avviso" role="status" hidden></p>
+<button id="regalo" hidden></button>
+<section id="scheda" aria-live="polite" hidden></section>
+
+<dialog id="semina"><form method="dialog">
+  <h2>Pianta un seme</h2>
+  <div class="riga scelta" id="semina-scelta" role="group" aria-label="Che seme pianti"><button type="button" data-seme="selvatico">Seme selvatico</button><button type="button" data-seme="incrocio">Da due genitori</button><button type="button" data-seme="serra">Dalla serra</button></div>
+  <p id="semina-testo"></p>
+  <div id="genitori"></div>
+  <p id="seme-sesso" role="status"></p>
+  <label for="nome-seme">Come si chiama?</label>
+  <input id="nome-seme" maxlength="20" autocomplete="off">
+  <p class="errore" role="alert"></p>
+  <div class="riga"><button type="button" class="si" id="pianta">Pianta</button><button type="button" id="in-serra">Metti nella serra</button><button>Annulla</button></div>
+</form></dialog>
+
+<dialog id="abbina" data-modo="nuovo"><form method="dialog">
+  <h2 id="abbina-titolo">Il tuo profilo</h2>
+  <div class="riga scelta" role="group" aria-label="Come vuoi entrare"><button type="button" data-modo="nuovo">Nuovo profilo</button><button type="button" data-modo="entra">Ho già un profilo</button></div>
+  <p id="abbina-testo"></p>
+  <div data-per="nuovo dimenticata"><label for="codice">Codice a sei cifre</label>
+  <input id="codice" inputmode="numeric" autocomplete="off" maxlength="7"></div>
+  <label for="nickname">Nickname</label>
+  <input id="nickname" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label for="password" id="password-testo">Password</label>
+  <input id="password" type="password" maxlength="200">
+  <div data-per="nuovo prima dimenticata"><label for="ripeti">Ripeti la password</label>
+  <input id="ripeti" type="password" maxlength="200" autocomplete="new-password"></div>
+  <div data-per="nuovo entra dimenticata"><label for="nome-schermo">Nome di questo schermo</label>
+  <input id="nome-schermo" maxlength="20" autocomplete="off" placeholder="PC fisso"></div>
+  <p class="errore" role="alert"></p>
+  <div class="riga"><button type="button" class="si" id="conferma-abbina">Entra</button><button>Annulla</button><button type="button" data-per="entra" data-modo="dimenticata">Password dimenticata</button></div>
+</form></dialog>
+
+<dialog id="profilo">
+  <div class="riga testa"><h2 id="profilo-titolo">Profilo</h2><button id="chiudi-profilo">Chiudi</button></div>
+  <div id="profilo-corpo"></div>
+  <p class="errore" role="alert"></p>
+</dialog>
+
+<dialog id="giochi">
+  <div class="riga testa"><h2>Giochi</h2><div class="riga"><button id="muto"></button><button id="chiudi-giochi">Chiudi</button></div></div>
+  <div id="giochi-corpo"></div>
+</dialog>
+<dialog id="partita" aria-label="Partita">
+  <canvas id="campo" tabindex="-1"></canvas>
+  <div id="partita-barra"><span id="partita-punti" role="status"></span><span id="partita-cuori" role="img"></span><button id="partita-esci">Esci</button></div>
+  <div id="partita-testo" hidden></div>
+</dialog>
+
+<dialog id="luogo" aria-label="Cura">
+  <div id="luogo-alto"></div>
+  <div id="luogo-bisogni"></div>
+  <div id="luogo-scena"><div id="luogo-fondo"></div><div id="luogo-lui"><div id="luogo-corpo"></div><div id="luogo-schiuma" aria-hidden="true"></div></div><div id="luogo-davanti" aria-hidden="true"></div><p id="luogo-nuvola" role="status" hidden></p><div id="luogo-nome"></div></div>
+  <div id="luogo-basso"><p id="luogo-errore" role="alert"></p><div id="luogo-piano"></div></div>
+  <nav id="luogo-voci" aria-label="Luoghi"></nav>
+</dialog>
+
+<dialog id="dono" aria-labelledby="dono-titolo"><div id="dono-corpo"></div><p class="errore" role="alert"></p>
+  <div class="riga centro"><button class="si" id="dono-pianta">Piantalo adesso</button><button id="dono-serra">Tienilo nella serra</button></div>
+</dialog>
+
+<dialog id="stampa">
+  <div class="riga testa"><h2 id="stampa-nome">Stampa</h2><button id="chiudi-stampa">Chiudi</button></div>
+  <div id="stampa-corpo"></div>
+</dialog>
+
+<dialog id="trasferimenti">
+  <div class="riga testa"><h2>Trasferimenti</h2><button id="chiudi-trasferimenti">Chiudi</button></div>
+  <div id="trasferimenti-corpo"></div>
+  <p class="errore" role="alert"></p>
+</dialog>
+
+<dialog id="scambi">
+  <div class="riga testa"><h2>Scambi</h2><button id="chiudi-scambi">Chiudi</button></div>
+  <div id="scambi-corpo"></div>
+  <p class="errore fondo" role="alert"></p>
+</dialog>
+
+<dialog id="avvisi" aria-labelledby="avvisi-titolo">
+  <div class="riga testa"><h2 id="avvisi-titolo">Avvisi e tempo</h2><button id="chiudi-avvisi">Chiudi</button></div>
+  <p class="errore" role="alert"></p>
+  <div id="avvisi-corpo"></div>
+</dialog>
+
+<dialog id="idee" aria-labelledby="idee-titolo">
+  <div class="riga testa"><h2 id="idee-titolo">Suggerimenti</h2><button id="chiudi-idee">Chiudi</button></div>
+  <p class="errore" role="alert"></p>
+  <div id="idee-corpo"></div>
+</dialog>
+
+<dialog id="novita">
+  <div class="riga testa"><h2>Novità</h2><button id="chiudi-novita">Chiudi</button></div>
+  <div id="novita-corpo"></div>
+</dialog>
+
+<dialog id="erbario">
+  <div class="riga testa"><h2 id="erbario-titolo">Erbario</h2><button id="chiudi-erbario">Chiudi</button></div>
+  <div id="erbario-corpo"></div>
+  <p class="piede">Un gioco Loft 3D Game</p>
+</dialog>
+<script type="module" src="/giardino.js"></script>
+</body>
+</html>

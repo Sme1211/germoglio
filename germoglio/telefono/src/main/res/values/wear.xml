@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- L'orologio cerca, tra gli apparecchi collegati, quello che sa fare questo (vedi WristMail.PHONE). -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>germoglio_telefono</item>
+    </string-array>
+</resources>
