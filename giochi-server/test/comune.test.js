@@ -1,5 +1,6 @@
 import { SEMI_FESTA } from '../comune/feste-semi.js';
 import { AXES } from '../comune/growth.js';
+import { House } from '../comune/house.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Rng } from '../comune/rng.js';
@@ -302,4 +303,14 @@ test('disegno: ogni corpo regge le misure estreme e le guance restano dentro al 
     const clip = svg.indexOf('<g clip-path="url(#'), cheek = svg.indexOf('r="4.6" fill="none"'), eyes = svg.indexOf('class="occhio"');
     assert.ok(clip > 0 && clip < cheek && cheek < eyes, NAMES.body[body]);
   }
+});
+
+test('nell\'app ogni cosa vale per il giorno in cui succede, non per quello del seme', () => {
+  const G = 864e5; let t = new Date(2026, 5, 10, 9).getTime();
+  const h = new House({ version: 2, devices: { io: { id: 'io', name: 'T', kind: 'telefono', player: null, days: {} } }, players: {}, people: {}, creatures: {}, lastTick: t }, { now: () => t });
+  const act = (a) => h.act(h.state.devices.io, { at: t, ...a }, null); // come app/casa.js, senza "past"
+  const { id } = act({ k: 'seme', id: 'aaaaaaaaaa', nome: 'X', seme: 'x' });
+  for (let g = 0; g < 3; g++) { t += G; h.tick(); assert.equal(act({ k: 'gioco', id, gioco: 'zen', punti: 5 }).left, 2); assert.equal(act({ k: 'cura', id, tipo: 'acqua' }).left, 1); assert.equal(h.past, null); assert.equal(h.get(id).touch.acqua.at, t); }
+  assert.deepEqual(Object.values(h.get(id).days).map((d) => [d.games, d.acqua]), [[0, 0], [1, 1], [1, 1], [1, 1]]);
+  const ore = () => Object.values(h.get(id).days).reduce((s, d) => s + d.gardenHours, 0), prima = ore(); act({ k: 'luogo', id, dove: 'con-me' }); assert.equal(ore(), prima, 'portarlo con sé non cancella le ore di prima');
 });

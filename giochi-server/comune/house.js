@@ -431,7 +431,8 @@ export class House {
     if (a.k === 'dona') return this.give(a, device, by);
     if (a.k === 'ricevi') return this.receive(a, by);
     const c = this.get(a.id);
-    if (this.past < c.plantedAt) this.past = c.plantedAt;
+    // Solo per le azioni che arrivano in ritardo: da vuoto, "past" vale adesso.
+    if (this.past !== null && this.past < c.plantedAt) this.past = c.plantedAt;
     if (a.k === 'cura') return this.care(a.id, a.tipo);
     if (a.k === 'gioco') return this.play(a.id, a.gioco, a.punti, by);
     if (a.k === 'nome') return this.rename(a.id, a.nome);
