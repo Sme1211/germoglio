@@ -241,3 +241,16 @@ test('postino: due che accettano e annullano nello stesso istante non si pestano
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
   }
 });
+
+test('postino: la stanza è solo per due, ognuno vede il foglio dell\'altro, e quello che è fatto non si annulla', async () => {
+  let t = 1e12; const kept = new Map(), p = new Postino({ get: (k) => structuredClone(kept.get(k)), put: (k, v) => { kept.set(k, structuredClone(v)); }, delete: (k) => { kept.delete(k); } }, () => t), ask = (b) => p.ask({ azione: 'stanza', ...b }), no = (b, status) => assert.rejects(ask(b), (e) => e.status === status);
+  const a = await ask({}); assert.match(a.codice, /^[2-9A-HJKMNP-Z]{6}$/); assert.deepEqual(await ask({ ...a, foglio: 'A1' }), { altro: false, n: 0, fatto: false });
+  await no({ codice: a.codice, chiave: 'indovinata' }, 403); await no({ codice: a.codice, chiave: 7 }, 403); await no({ codice: 'XXXXXX' }, 404);
+  const b = await ask({ codice: `${a.codice.slice(0, 3)}-${a.codice.slice(3)}`.toLowerCase() }); await no({ codice: a.codice }, 409);
+  assert.deepEqual(await ask({ ...b, foglio: 'B1', visto: 0 }), { altro: true, n: 1, fatto: false, foglio: 'A1' }); assert.equal((await ask({ ...b, visto: 1 })).foglio, undefined, 'solo le novità');
+  assert.equal((await ask({ ...a, foglio: 'A2', visto: 0, fatto: true })).fatto, false, 'non si conferma quello che non si è visto'); assert.equal((await ask({ ...b, visto: 0 })).foglio, 'A1');
+  assert.equal((await ask({ ...a, foglio: 'A2', visto: 1, fatto: true })).fatto, true); await no({ ...b, esci: true }, 409); assert.equal((await ask({ ...b, foglio: 'B9', visto: 1 })).foglio, 'A2');
+  assert.equal((await ask({ ...a, visto: 1 })).n, 1, 'dopo il sì dell\'altro il foglio non cambia più'); t += 50 * 864e5; assert.equal((await ask({ ...b, foglio: 'B2', visto: 2, fatto: true })).fatto, true); assert.equal((await ask({ ...b, foglio: 'B2', visto: 2, fatto: true })).fatto, true, 'ripetere non cambia niente');
+  await no({ ...a, foglio: 'x'.repeat(130_000) }, 413).catch(() => {}); t += 20 * 864e5; await ask({}); assert.equal([...kept.keys()].filter((k) => k.startsWith('i:')).length, 1, 'le vecchie spariscono da sole');
+  const c = await ask({}); await no({ ...c, foglio: 'x'.repeat(130_000) }, 413); assert.deepEqual(await ask({ ...c, esci: true }), { chiusa: true }); await no(c, 404);
+});

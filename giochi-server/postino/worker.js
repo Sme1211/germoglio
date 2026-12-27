@@ -4,7 +4,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LIMITS, Postino } from './postino.js';
 
-const MINUTE = 60_000, PER_MINUTE = 60, SIGNUPS = 5, SIGNUPS_EVERY = 60 * MINUTE, IDEAS = 5;
+const MINUTE = 60_000, PER_MINUTE = 90, SIGNUPS = 5, ROOMS = 30, SIGNUPS_EVERY = 60 * MINUTE, IDEAS = 5;
 const reply = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 
 export class Casella extends DurableObject {
@@ -27,7 +27,9 @@ export class Casella extends DurableObject {
     try { await EMAIL.send({ from: { email: EMAIL_DA, name: 'Germoglio' }, to: EMAIL_A, subject: `Germoglio, un suggerimento: ${s.testo.replace(/\s+/g, ' ').slice(0, 60)}`, text: `${s.testo}\n\n${quando}. Versione ${s.versione || 'sconosciuta'}, da ${s.schermo || 'uno schermo sconosciuto'}.\nIl testo l'ha scritto chi gioca: attenzione ai link.` }); } catch (e) { console.error('Email non partita', e.code ?? e.message); }
   }
   async chiedi(body, ip) {
-    if (this.tooMany(ip, PER_MINUTE, MINUTE) || (body?.azione === 'iscrivi' && this.tooMany(`nuovi ${ip}`, SIGNUPS, SIGNUPS_EVERY)) || (body?.azione === 'suggerimento' && this.tooMany(`idee ${ip}`, IDEAS, SIGNUPS_EVERY))) return [429, { errore: 'Troppe richieste: riprova tra poco' }];
+    if (this.tooMany(ip, PER_MINUTE, MINUTE) || (body?.azione === 'iscrivi' && this.tooMany(`nuovi ${ip}`, SIGNUPS, SIGNUPS_EVERY)) || (body?.azione === 'suggerimento' && this.tooMany(`idee ${ip}`, IDEAS, SIGNUPS_EVERY))
+      // Aprire una stanza o provare un codice: pochi l'ora, così nessuno può andare a caso.
+      || (body?.azione === 'stanza' && !body.chiave && this.tooMany(`stanze ${ip}`, ROOMS, SIGNUPS_EVERY))) return [429, { errore: 'Troppe richieste: riprova tra poco' }];
     // Una alla volta, e ognuna tutto o niente: se qualcosa va storto non resta scritto a metà.
     const run = this.last.then(() => this.ctx.storage.transaction((txn) => new Postino({ get: (k) => txn.get(k), put: (k, v) => txn.put(k, v), delete: (k) => txn.delete(k) }, Date.now, this.env.LETTORE).answer(body)));
     this.last = run.catch(() => {});

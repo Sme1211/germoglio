@@ -10,7 +10,7 @@ import { Postino } from '../postino/postino.js';
 
 // Nell'app gli indirizzi partono dalla radice del gioco: qui diventano file.
 const root = new URL('../', import.meta.url), file = join(mkdtempSync(join(tmpdir(), 'scambi-')), 'scambi.mjs');
-writeFileSync(file, readFileSync(new URL('app/scambi.js', root), 'utf8').replaceAll(/from '\/(comune\/[^']+)'/g, (_, p) => `from '${new URL(p, root)}'`));
+writeFileSync(file, readFileSync(new URL('app/scambi.js', root), 'utf8').replaceAll(/from '\/(comune\/[^']+)'/g, (_, p) => `from '${new URL(p, root)}'`).replace('STANZA_OGNI = 3000', 'STANZA_OGNI = 12'));
 const { exchanges } = await import(pathToFileURL(file));
 globalThis.document = { hidden: false };
 
@@ -18,15 +18,18 @@ function phone(nick, post = null) {
   const house = new House({ version: 2, devices: { io: { id: 'io', name: 'Telefono', kind: 'telefono', player: null, days: {} } }, players: {}, people: {}, creatures: {}, lastTick: Date.now() });
   const device = house.state.devices.io, disk = {}, p = { house, said: [], online: true };
   if (nick) house.nameGardener(device, nick);
+  const attese = new Map(); let chieste = 0; // come nell'app: ogni domanda ha il suo numero
   const N = {
     versione: () => JSON.stringify({ posta: Boolean(post) }), nfc: () => 'si', condividi: () => '', accendiNfc() {},
     tocca(role, sheet) { p.role = role; p.sheet = sheet; }, foglio(sheet) { p.sheet = sheet; }, finetocco() { p.sheet = null; },
-    posta(id, body) { if (!p.online) return p.done(0, ''); post.ask(JSON.parse(body)).then((r) => p.done(200, JSON.stringify(r)), (e) => p.done(e.status ?? 500, JSON.stringify({ errore: e.message }))); },
+    posta(id, body) { const di = attese.get(id); if (!p.online) return di(0, ''); post.ask(JSON.parse(body)).then((r) => di(200, JSON.stringify(r)), (e) => di(e.status ?? 500, JSON.stringify({ errore: e.message }))); },
   };
+  // Riaprire è un'app nuova: quella di prima non riceve più niente, come quando Android la chiude.
   p.open = () => {
+    const vita = p.vita = (p.vita ?? 0) + 1;
     p.x = exchanges({
       N, randomHex, read: (k) => JSON.parse(disk[k] ?? 'null'), write: (k, v) => { disk[k] = JSON.stringify(v); },
-      ask: (start) => new Promise((done) => { p.done = (status, testo) => done({ status, testo }); start(1); }),
+      ask: (start) => new Promise((done) => { if (vita !== p.vita) return; const id = ++chieste; attese.set(id, (status, testo) => { attese.delete(id); if (vita === p.vita) done({ status, testo }); }); start(id); }),
       nick: () => house.state.players[device.player]?.nick ?? null, callMe: (n) => house.nameGardener(device, n),
       house: () => house, act: (a) => house.act(device, { ...a, at: Date.now() }, device.player), room: () => house.list().filter((c) => c.stage < 3).length < 3,
       canGive: (id) => house.canGive(id, device.player, device), notice: (t) => p.said.push(t),
@@ -119,4 +122,59 @@ test('codice amico: amicizia, dono e scambio anche se l\'altro si collega dopo',
   // Cambiare nome si vede anche dagli amici.
   ada.online = true; ada.house.nameGardener(ada.house.state.devices.io, 'Adele'); await ada.x.posta.apri(); await leo.x.posta.apri();
   assert.equal(leo.x.posta.stato().amici[0].nick, 'Adele');
+});
+
+// ---------- con un codice, senza NFC ----------
+const posta = () => { const kept = new Map(), post = new Postino({ get: async (k) => structuredClone(kept.get(k)), put: async (k, v) => { kept.set(k, structuredClone(v)); }, delete: async (k) => { kept.delete(k); } }, () => Date.now() + post.dopo); post.dopo = 0; post.kept = kept; return post; };
+const quando = async (ok, cosa = String(ok)) => { for (let i = 0; i < 400; i++) { if (ok()) return; await new Promise((r) => { setTimeout(r, 5); }); } throw new Error(`Non succede: ${typeof cosa === 'function' ? cosa() : cosa}`); };
+const passo = (p) => p.x.tocco.stato()?.passo, codice = (p) => (p.x.tocco.stato() ?? p.x.tocco.sospeso()).stanza.codice;
+
+test('un dono con il codice, su due dispositivi senza NFC', async () => {
+  const post = posta(), ada = phone('Ada', post), leo = phone('Leo', post), id = ada.plant('Pino');
+  await ada.x.tocco.offriCodice(id, 'dono'); assert.match(codice(ada), /^[2-9A-HJKMNP-Z]{6}$/); assert.equal(ada.sheet, undefined, 'l\'NFC non si accende');
+  assert.match(ada.x.puoDare(id), /scambio/); assert.throws(() => ada.x.tocco.offri(id, 'dono'), /già uno scambio in corso/);
+  await assert.rejects(leo.x.tocco.riceviCodice(''), /Scrivi il codice/); await assert.rejects(leo.x.tocco.riceviCodice('ZZZZZZ'), /Nessuno scambio/);
+  await leo.x.tocco.riceviCodice(` ${codice(ada).toLowerCase().replace(/^.../, '$& ')}`); await quando(() => passo(ada) === 'fatto' && passo(leo) === 'fatto');
+  assert.deepEqual([ada.names(), ada.gone(), leo.names()], ['', 'Pino a Leo', 'Pino']);
+  const zoe = phone('Zoe', post); await assert.rejects(zoe.x.tocco.riceviCodice(codice(ada)), /già in due/);
+  await ada.x.tocco.ferma(); await leo.x.tocco.ferma(); assert.equal(ada.x.tocco.sospeso(), null); assert.equal(leo.x.puoDare(id), '');
+});
+test('uno scambio con il codice: chi riceve sceglie, chi offre guarda e accetta', async () => {
+  const post = posta(), ada = phone('Ada', post), leo = phone('Leo', post), pino = ada.plant('Pino'), rosa = leo.plant('Rosa');
+  await ada.x.tocco.offriCodice(pino, 'scambio'); await leo.x.tocco.riceviCodice(codice(ada)); await quando(() => passo(leo) === 'scegli');
+  leo.x.tocco.scegli(rosa); await quando(() => passo(ada) === 'guarda'); assert.equal(ada.x.tocco.stato().loro.busta.name, 'Rosa'); assert.deepEqual([ada.names(), leo.names()], ['Pino', 'Rosa']);
+  ada.x.tocco.accetta(); await quando(() => passo(ada) === 'fatto' && passo(leo) === 'fatto');
+  assert.deepEqual([ada.names(), leo.names(), ada.gone(), leo.gone()], ['Rosa', 'Pino', 'Pino a Leo', 'Rosa a Ada']);
+});
+test('a finestra chiusa il codice resta valido: l\'altro arriva ore dopo e tutto si conclude', async () => {
+  const post = posta(), ada = phone('Ada', post), leo = phone('Leo', post), id = ada.plant('Pino'); await ada.x.tocco.offriCodice(id, 'dono'); const c = codice(ada);
+  await ada.x.tocco.ferma(); ada.open(); assert.equal(ada.x.tocco.sospeso().stanza.codice, c); assert.match(ada.x.puoDare(id), /scambio/); post.dopo = 20 * 3600_000;
+  await leo.x.tocco.riceviCodice(c); await quando(() => passo(leo) === 'fatto'); assert.equal(leo.names(), 'Pino'); await assert.rejects(ada.x.tocco.ferma(true), /Troppo tardi/, 'è già suo: non si annulla più');
+  ada.x.sveglia(); await quando(() => ada.names() === ''); assert.equal(ada.gone(), 'Pino a Leo'); assert.match(ada.said.at(-1), /Pino adesso vive da Leo/); assert.equal(ada.x.tocco.sospeso(), null);
+});
+test('annullare, scadere, restare senza rete: nessun Germoglio doppio e nessuno perso', async () => {
+  const post = posta(), ada = phone('Ada', post), leo = phone('Leo', post), pino = ada.plant('Pino'), rosa = leo.plant('Rosa');
+  await ada.x.tocco.offriCodice(pino, 'scambio'); await leo.x.tocco.riceviCodice(codice(ada)); await quando(() => passo(leo) === 'scegli'); leo.x.tocco.scegli(rosa); await quando(() => passo(ada) === 'guarda');
+  await ada.x.tocco.ferma(true); await quando(() => /annullato/.test(leo.x.tocco.stato().problema)); await leo.x.tocco.ferma(); assert.deepEqual([ada.names(), leo.names(), ada.x.puoDare(pino), leo.x.puoDare(rosa)], ['Pino', 'Rosa', '', '']); assert.equal([...post.kept.keys()].filter((k) => k.startsWith('i:')).length, 0);
+  // Codice mai usato: dopo un giorno non vale più, e il Germoglio torna libero da solo.
+  await ada.x.tocco.offriCodice(pino, 'dono'); const c = codice(ada); await ada.x.tocco.ferma(); post.dopo = 25 * 3600_000; await assert.rejects(leo.x.tocco.riceviCodice(c), /Nessuno scambio/); ada.x.sveglia(); await quando(() => ada.x.puoDare(pino) === ''); assert.equal(ada.names(), 'Pino');
+  // La rete cade proprio mentre uno conferma: si riprova finché tutti e due lo sanno.
+  await ada.x.tocco.offriCodice(pino, 'dono'); ada.online = false; await leo.x.tocco.riceviCodice(codice(ada)); await quando(() => passo(leo) === null || passo(leo) === 'aspetta' || passo(leo) === 'fatto'); await quando(() => /Internet/.test(ada.x.tocco.stato().problema)); await assert.rejects(ada.x.tocco.ferma(true), /Internet/);
+  ada.online = true; await quando(() => passo(ada) === 'fatto' && passo(leo) === 'fatto'); assert.deepEqual([ada.names(), leo.names()], ['', leo.names()]); assert.equal(leo.names().split(',').sort().join(), 'Pino,Rosa');
+});
+test('cento scambi con interruzioni a caso: alla fine ogni Germoglio sta in un giardino solo', async () => {
+  let r = 7; const caso = () => { r = (r * 48271) % 2147483647; return r / 2147483647; };
+  await Promise.all(Array.from({ length: 100 }, async (_, i) => {
+    const post = posta(), ada = phone('Ada', post), leo = phone('Leo', post), pino = ada.plant('Pino'), rosa = leo.plant('Rosa'), tipo = i % 2 ? 'scambio' : 'dono', ask = post.ask.bind(post);
+    // Metà delle volte la richiesta arriva ma la risposta si perde, che è il caso peggiore.
+    post.ask = (b) => { const via = b.azione === 'stanza' && b.chiave && caso() < 0.3, prima = caso() < 0.5; if (via && prima) return Promise.reject(Object.assign(new Error('perso'), { status: 0 })); return ask(b).then((x) => { if (via) throw Object.assign(new Error('perso'), { status: 0 }); return x; }); };
+    await ada.x.tocco.offriCodice(pino, tipo); await leo.x.tocco.riceviCodice(codice(ada)); const rompe = [ada, leo][Math.floor(caso() * 2)], tra = caso() * 60; let annullato = false;
+    if (i % 3 === 0) setTimeout(() => { rompe.x.tocco.ferma(true).then(() => { annullato = true; }, () => {}); }, tra);
+    if (i % 3 === 1) setTimeout(() => { rompe.open(); rompe.x.sveglia(); if (rompe.x.tocco.sospeso()) rompe.x.tocco.riprendi(); }, tra);
+    const finito = () => { if (passo(leo) === 'scegli') leo.x.tocco.scegli(rosa); if (passo(ada) === 'guarda') ada.x.tocco.accetta(); return (ada.gone() && (tipo === 'dono' ? leo.names().includes('Pino') : leo.gone() && ada.names() === 'Rosa')) 
+      // Annullato: chi ha chiuso non ha più niente in corso, l'altro sa che non se ne fa niente. Vale anche se la risposta si è persa per strada.
+      || [ada, leo].every((p) => (annullato && p === rompe) || p.x.tocco.stato()?.stanza.persa); };
+    await quando(finito, () => `scambio ${i} ${tipo}: ${JSON.stringify([passo(ada), passo(leo), annullato, ada.x.tocco.stato()?.problema, leo.x.tocco.stato()?.problema])}`);
+    assert.equal([...ada.names().split(','), ...leo.names().split(',')].filter(Boolean).sort().join(), 'Pino,Rosa', `scambio ${i} ${tipo}`);
+  }));
 });

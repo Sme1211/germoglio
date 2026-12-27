@@ -6,7 +6,7 @@ import { openEnvelope } from '../comune/busta.js';
 
 const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // senza 0, O, 1, I, L: si dettano a voce
 const DAY = 864e5;
-export const LIMITS = { amici: 60, aperte: 20, corpo: 120_000, scade: 14 * DAY, suggerimento: 600 };
+export const LIMITS = { amici: 60, aperte: 20, corpo: 120_000, scade: 14 * DAY, suggerimento: 600, stanze: 2000, attesa: DAY, fatta: 60 * DAY };
 const ERR = (testo, stato = 400) => { throw new GardenError(testo, stato); };
 
 const random = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)));
@@ -14,7 +14,7 @@ const hex = (bytes) => bytes.map((b) => b.toString(16).padStart(2, '0')).join(''
 const sha = async (text) => hex([...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]);
 /** Otto caratteri, scritti a gruppi di quattro: ABCD-2345. */
 export const cleanCode = (text) => String(text ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-const newCode = () => { let out = ''; while (out.length < 8) for (const b of random(8)) if (b < 248 && out.length < 8) out += LETTERS[b % 31]; return out; };
+const newCode = (n = 8) => { let out = ''; while (out.length < n) for (const b of random(8)) if (b < 248 && out.length < n) out += LETTERS[b % 31]; return out; };
 
 const byte = (testo) => Uint8Array.from(atob(testo), (c) => c.charCodeAt(0));
 /** Quello che firma il server di casa di chi fa il gioco per leggere i suggerimenti. */
@@ -37,6 +37,7 @@ export class Postino {
     if (b.azione === 'iscrivi') return this.join(b);
     if (b.azione === 'suggerimento') return this.suggest(b);
     if (b.azione === 'leggi-suggerimenti') return this.ideas(b);
+    if (b.azione === 'stanza') return this.room(b);
     const me = cleanCode(b.codice), who = await this.store.get(`g:${me}`);
     if (!who || typeof b.segreto !== 'string' || who.segreto !== await sha(b.segreto)) ERR('Codice amico non riconosciuto', 401);
     if (!Object.hasOwn(ACTIONS, b.azione)) ERR('Azione sconosciuta');
@@ -62,6 +63,56 @@ export class Postino {
   async ideas({ at, firma }) {
     if (!await firmato(this.lettore, at, firma, this.now())) ERR('Questa pagina non è per te', 403);
     return { suggerimenti: (await this.store.get('suggerimenti')) ?? [] };
+  }
+  /**
+   * Una stanza per uno scambio: chi la apre riceve sei caratteri da dettare, l'altro li scrive. Dentro passano solo i due fogli di
+   * comune/scambi.js, gli stessi del tocco. Niente codice amico: ognuno ha una chiave che vale solo per quella stanza.
+   * Senza codice si apre; con il codice si entra; con codice e chiave si lascia il proprio foglio e si guarda quello dell'altro.
+   * visto: il numero dell'ultimo foglio dell'altro che si ha già. fatto: per me lo scambio è concluso con quel foglio; da lì in poi
+   * nessuno dei due può più tirarsi indietro, così un Germoglio non resta mai a tutti e due né a nessuno.
+   */
+  async room({ codice, chiave, foglio, visto, fatto, esci }) {
+    const now = this.now(), code = cleanCode(codice);
+    if (!code) {
+      const rooms = await this.rooms(now); if (Object.keys(rooms).length >= LIMITS.stanze) ERR('Ci sono troppi scambi in corso: riprova tra poco', 429);
+      let nuovo; do nuovo = newCode(6); while (rooms[nuovo]);
+      return this.enter(rooms, nuovo, [], now + LIMITS.attesa);
+    }
+    const s = await this.store.get(`i:${code}`);
+    if (!s || s.scade < now) ERR('Nessuno scambio con questo codice: controllalo, o fattene dare uno nuovo', 404);
+    if (!chiave) {
+      if (s.chi.length > 1) ERR('In questo scambio siete già in due: chiedi un codice nuovo', 409);
+      return this.enter(await this.rooms(now), code, s.chi, now + LIMITS.scade);
+    }
+    const firma = typeof chiave === 'string' ? await sha(chiave) : '', io = s.chi.find((x) => x.chiave === firma), altro = s.chi.find((x) => x !== io), deciso = s.chi.some((x) => x.fatto);
+    if (!io) ERR('Questo scambio è di altre due persone', 403);
+    if (esci) {
+      if (deciso) ERR('Troppo tardi: lo scambio è già fatto', 409);
+      const rooms = await this.rooms(now); delete rooms[code]; await this.store.put('stanze', rooms); await this.store.delete(`i:${code}`); return { chiusa: true };
+    }
+    // Si conferma solo quello che si è visto: se intanto l'altro ha cambiato foglio, prima lo si guarda.
+    const conferma = fatto && !io.fatto && altro?.foglio && altro.n === visto;
+    if (foglio !== undefined && foglio !== io.foglio && !io.fatto && (fatto ? conferma : !altro?.fatto)) {
+      if (typeof foglio !== 'string' || !foglio || foglio.length > LIMITS.corpo) ERR('Germoglio troppo pesante', 413);
+      io.foglio = foglio; io.n++; if (!conferma) await this.store.put(`i:${code}`, s);
+    }
+    if (conferma) {
+      io.fatto = true; if (!deciso) s.scade = now + LIMITS.fatta;
+      await this.store.put(`i:${code}`, s); await this.store.put('stanze', { ...await this.rooms(now), [code]: s.scade });
+    }
+    return { altro: Boolean(altro), n: altro?.n ?? 0, fatto: Boolean(io.fatto), ...(altro?.foglio && altro.n !== visto && { foglio: altro.foglio }) };
+  }
+  /** Un posto nella stanza, con la sua chiave. */
+  async enter(rooms, codice, chi, scade) {
+    const chiave = hex(random(16)); rooms[codice] = scade;
+    await this.store.put(`i:${codice}`, { scade, chi: [...chi, { chiave: await sha(chiave), n: 0, foglio: null }] }); await this.store.put('stanze', rooms);
+    return { codice, chiave };
+  }
+  /** Le stanze aperte, senza le scadute: un giorno se non entra nessuno, due settimane se uno scambio resta a metà, due mesi se uno solo dei due sa che è fatto. */
+  async rooms(now) {
+    const rooms = (await this.store.get('stanze')) ?? {};
+    for (const [code, scade] of Object.entries(rooms)) if (scade < now) { delete rooms[code]; await this.store.delete(`i:${code}`); }
+    return rooms;
   }
   async rename(me, who, { nick }) { const name = cleanName(nick, ''); if (!name) ERR('Scrivi il tuo nome da giardiniere'); who.nick = name; await this.store.put(`g:${me}`, who); }
 
