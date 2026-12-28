@@ -120,7 +120,8 @@ function serraSemi() {
   const s = ui.state().serra; if (!s) return '<p class="nota">Il server di casa è di una versione più vecchia: aggiornalo per usare la serra dei semi.</p>';
   const doni = s.semi.filter((x) => x.festa), messi = s.semi.filter((x) => !x.festa), quando = s.prossimo && new Date(s.prossimo).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
   const vaso = (x) => `<button data-vaso="${esc(x.chiave)}" class="vaso${x.festa ? ' raro' : ''}" aria-label="${esc(semeDa(x))}">${semeArt(x)}${x.festa ? `<b>${esc(semeDa(x))}</b>` : ''}</button>`;
-  return `${doni.length ? `<div class="vasi doni">${doni.map(vaso).join('')}</div>` : ''}<div class="vasi">${messi.map(vaso).join('')}${'<span class="vaso vuoto" aria-hidden="true"></span>'.repeat(Math.max(0, s.posti - messi.length))}</div><p class="nota">${messi.length} posti su ${s.posti}. Tocca un seme per piantarlo. ${quando ? `Il prossimo dai genitori: ${quando}.` : 'Con una femmina e un maschio adulti, ne arriva uno da solo ogni due mesi.'}</p>`;
+  const viv = ui.state().vivaio, pronti = viv?.richieste.filter((r) => r.pronti.length).length;
+  return `${viv ? `<button class="invito-vivaio" data-l="vivaio"><span>${viv.richieste.length ? `Al vivaio ${viv.richieste.length === 1 ? 'c\'è un vicino che cerca' : `ci sono ${viv.richieste.length} vicini che cercano`} un cucciolo` : 'Al vivaio passano i vicini in cerca di cuccioli'}</span><b>${pronti ? 'Ce l\'hai' : 'Vai'}</b></button>` : ''}${doni.length ? `<div class="vasi doni">${doni.map(vaso).join('')}</div>` : ''}<div class="vasi">${messi.map(vaso).join('')}${'<span class="vaso vuoto" aria-hidden="true"></span>'.repeat(Math.max(0, s.posti - messi.length))}</div><p class="nota">${messi.length} posti su ${s.posti}. Tocca un seme per piantarlo. ${quando ? `Il prossimo dai genitori: ${quando}.` : 'Con una femmina e un maschio adulti, ne arriva uno da solo ogni due mesi.'}</p>`;
 }
 let banco = 'semi', vasi = 'semi';
 const prezzo = (n) => `<em class="prezzo">${GOCCIA}${n}</em>`;
@@ -169,6 +170,7 @@ async function tocco(e) {
   if (s.tisana) { const r = await agisci({ k: 'tisana', id: c.id, tisana: s.tisana }); if (r) { nota(523, 698, 880); salta(); dice(say(r.creature, 'tisana')); } return; }
   if (s.compra) { if (await agisci({ k: 'compra', cosa: s.compra })) { nota(784, 1047); errore(''); } return; }
   if (s.abito) { if (await agisci({ fa: 'compra', cosa: s.abito }, '/api/guardaroba')) nota(784, 1047); return; }
+  if (s.l === 'vivaio') { $('luogo').close(); return ui.vivaio(); }
   if (s.l === 'vesti') { $('luogo').close(); return ui.vesti(); }
   if (s.arredo) { await agisci({ k: 'arredo', cosa: s.arredo, si: b.getAttribute('aria-pressed') !== 'true' }); return; }
   if (s.l === 'nanna') { const r = await agisci({ k: 'nanna', id: c.id, si: true }); if (r) { nota(523, 440, 349); dice(say(r.creature, 'nanna')); } return; }

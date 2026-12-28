@@ -16,6 +16,7 @@ import { Ambiente } from '/suoni.js';
 import { figura, scalda } from '/figure.js';
 import { ICONS } from '/giochi-icone.js';
 import { GOCCIA } from '/luoghi-disegni.js';
+import { apriClassifica, detto, riquadro as torneo } from '/torneo.js';
 
 const PLAY = {
   merenda: arcade.merenda, rami: arcade.rami, carriola: arcade.carriola, ninfee: arcade.ninfee, rigori: arcade.rigori, torre: arcade.torre,
@@ -79,6 +80,8 @@ export function setupGames(d) {
     if (b.dataset.gioco) return start(b.dataset.gioco);
     if (b.dataset.gruppo !== undefined) { shown = b.dataset.gruppo; store.set('germoglio-gruppo', shown); return menu(); }
     if (b.dataset.vai) { $('giochi').close(); return deps.transfers(); }
+    if (b.dataset.torneo === 'lista') { apriClassifica(); return menu(); }
+    if (b.dataset.torneo === 'visto') return deps.api('/api/torneo', {}).then(menu).catch(() => { /* si rivedrà la prossima volta */ });
     if (b.id === 'chiudi-giochi') $('giochi').close();
     if (b.id === 'muto') { muted = !muted; store.set('germoglio-muto', muted ? '1' : '0'); menu(); }
   });
@@ -104,6 +107,7 @@ function menu() {
   $('giochi-corpo').innerHTML = !c ? (deps.state().creatures.length ? '<p>Per giocare scegli chi trasferire su questo dispositivo. Gli altri restano nel giardino, dove puoi annaffiarli e accarezzarli.</p><button class="si" data-vai>Scegli chi trasferire</button>' : '<p>Per giocare serve un Germoglio. Pianta il primo seme.</p>') : `
     <div class="riga chi" role="group" aria-label="Chi gioca">${list.map((x) => `<button data-chi="${esc(x.id)}" aria-pressed="${x.id === who}">${esc(x.name)}</button>`).join('')}</div>
     <p class="nota">${c.today.games > 0 ? `Oggi ${c.today.games === 1 ? 'ancora una partita fa' : `ancora ${c.today.games} partite fanno`} crescere ${esc(c.name)}. Poi si gioca per il record.` : `Per oggi ${esc(c.name)} ha già giocato abbastanza per crescere: adesso si gioca per il record.`}</p>
+    ${torneo(deps.state().torneo, icona, c, (x) => drawGermoglio(x.genome, { stage: x.stage, axes: x.form?.axes ?? [], look: x.look, mood: 'felice' }))}
     <div class="riga gruppi" role="group" aria-label="Che giochi">${['', ...GROUPS.map(([t]) => t)].map((t) => `<button data-gruppo="${t}" aria-pressed="${t === shown}">${t || 'Tutti'}</button>`).join('')}</div>
     ${GROUPS.filter(([title]) => !shown || title === shown).map(([title, mine]) => `<h3>${title}</h3><div class="album giochi">${GAMES.filter((g) => !g.wrist && mine(g)).map((g) => `<button data-gioco="${g.key}">${icona(g.key)}<b>${g.name}</b>${g.rule}${records[g.key] ? `<small>Record: ${scoreText(g, records[g.key].points)}${records[g.key].who ? `, ${esc(records[g.key].who)}` : ''}</small>` : '<small>Nessun record</small>'}</button>`).join('')}</div>`).join('')}
     ${wrist.length ? `<p class="nota">Record sull'orologio: ${wrist.map((g) => `${g.name}, ${scoreText(g, records[g.key].points)}${records[g.key].who ? ` (${esc(records[g.key].who)})` : ''}`).join('; ')}.</p>` : ''}`;
@@ -332,7 +336,7 @@ class Match {
     box.innerHTML = `${r?.record ? '<p class="primato">Nuovo record</p>' : ''}<h2>${scoreText(rules, score)}</h2>
       ${!r?.record && this.best ? `<p class="nota">Il record da battere: ${scoreText(rules, this.best)}.</p>` : ''}
       <p>${score > 0 ? `${esc(c.name)}: "${esc(say(r?.creature ?? c, 'gioco'))}"` : 'Capita. La prossima va meglio.'}</p>
-      ${r?.counted ? `<p class="nota">Questa partita ${rules.calm ? 'è servita a crescere, con calma' : 'è servita a crescere'}.</p>` : ''}${r?.pasto !== undefined ? `<p class="nota">${r.pasto ? `Merenda vera: la linfa è salita di ${r.pasto} punti su 100.` : 'Aveva già la pancia piena: la linfa è rimasta com\'era.'}</p>` : ''}${r?.rugiada ? `<p class="guadagno">${GOCCIA}${r.rugiada === 1 ? 'Una goccia' : `${r.rugiada} gocce`} di rugiada</p>` : ''}${problem ? `<p class="errore">${esc(problem)}</p>` : ''}
+      ${r?.counted ? `<p class="nota">Questa partita ${rules.calm ? 'è servita a crescere, con calma' : 'è servita a crescere'}.</p>` : ''}${r?.pasto !== undefined ? `<p class="nota">${r.pasto ? `Merenda vera: la linfa è salita di ${r.pasto} punti su 100.` : 'Aveva già la pancia piena: la linfa è rimasta com\'era.'}</p>` : ''}${r?.rugiada ? `<p class="guadagno">${GOCCIA}${r.rugiada === 1 ? 'Una goccia' : `${r.rugiada} gocce`} di rugiada</p>` : ''}${r?.torneo ? detto(r.torneo) : ''}${problem ? `<p class="errore">${esc(problem)}</p>` : ''}
       <div class="riga"><button class="si" data-fai="ancora">Ancora</button><button data-fai="fine">Altri giochi</button></div>`;
     box.hidden = false;
     box.querySelector('[data-fai=ancora]').onclick = () => start(rules.key);

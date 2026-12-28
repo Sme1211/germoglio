@@ -4,6 +4,20 @@ Dalla più recente alla più vecchia. I file di ogni versione sono nella [pagina
 
 **Da sapere, per tutte:** le prove sono fatte al computer, in formato telefono, tablet e PC. Fluidità, batteria e avvisi vanno ancora verificati su più apparecchi veri.
 
+## 1.3.0 - 29 dicembre 2026
+
+**Nuovo**
+- Vivaio, nella Serra: fino a tre vicini, ognuno cerca un cucciolo con una, due o tre parti. Vassoio di sei semi degli stessi genitori, il primo di ogni giorno gratis. Un seme raro ogni cinque vicini contenti e un album.
+- Tre giochi: Pesca allo stagno, Minigolf e Nascondino.
+- Torneo della settimana: tre giochi estratti il lunedì, sette vicini inventati, coppe e gocce. Il premio arriva da solo.
+- Due traguardi: Vicini contenti e Bacheca delle coppe.
+
+**Cambiato**
+- Orologio: per collegarsi basta il telefono, il codice del server di casa non c'è più.
+
+**Corretto**
+- Orologio: ogni trenta secondi i tasti si bloccavano su "Un attimo" mentre arrivavano i disegni. Ora i disegni arrivano in sottofondo, uno alla volta, e i tasti restano pronti.
+
 ## 1.2.0 - 29 dicembre 2026
 
 **Nuovo**

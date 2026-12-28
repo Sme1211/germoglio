@@ -25,6 +25,7 @@ import { attivo as sistemando, comincia, finisci, setupDisponi } from '/disponi.
 import { setupLuoghi, apriLuogo, aggiornaLuogo, arreda, barre, doveVa, macchie } from '/luoghi.js';
 import { ospiteNelPrato, postoOspite, setupOspiti } from '/ospiti.js';
 import { aggiornaGuardaroba, apriGuardaroba, setupGuardaroba } from '/guardaroba.js';
+import { aggiornaVivaio, apriVivaio, pronti, setupVivaio } from '/vivaio.js';
 import { aggiornaViaggi, apriViaggi, desiderioDi, dovViaggia, portaDesiderio, setupViaggi } from '/viaggi.js';
 
 const $ = (id) => document.getElementById(id);
@@ -180,7 +181,7 @@ function render() {
   });
   // All'apertura si guarda chi è con te, altrimenti il primo.
   if (!aperto && alive.size) { aperto = true; guarda((alive.get(state.creatures.find((c) => near(c) && c.place.id !== 'giardino')?.id) ?? alive.values().next().value).centro, true); }
-  striscia(); weather(); arreda(); feste(); aggiornaLuogo(); aggiornaViaggi(); ospiteNelPrato(); aggiornaGuardaroba();
+  striscia(); weather(); arreda(); feste(); aggiornaLuogo(); aggiornaViaggi(); ospiteNelPrato(); aggiornaGuardaroba(); aggiornaVivaio(); $('apri-cura').dataset.attese = pronti() || '';
   $('vuoto').hidden = state.creatures.length > 0;
   $('vuoto').textContent = casa.portatile || casa.abbinato() ? 'Il giardino aspetta il suo primo seme.' : 'Entra con il tuo profilo per vedere il giardino.';
   sheet();
@@ -593,7 +594,8 @@ setupExchanges({ state: () => state, art, notice, badge: (n) => { $('apri-trasfe
 setupGames({ state: () => state, canPlay, transfers: () => transfers(), ready, enter: () => enterDialog(), api, awake: (si) => casa.sveglio?.(si) });
 setupFinestra(() => [...document.querySelectorAll('#prato > button')]);
 setupDisponi({ state: () => state, api, notice, ridisegna: (si) => arreda(si), libera: () => select(null) });
-setupLuoghi({ vesti: () => apriGuardaroba(), disponi: () => comincia(), state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, pianta: (chiave) => seedDialog(null, chiave), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)) });
+setupVivaio({ state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, serra: () => apriLuogo(null, 'serra') });
+setupLuoghi({ vivaio: () => apriVivaio(), vesti: () => apriGuardaroba(), disponi: () => comincia(), state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, pianta: (chiave) => seedDialog(null, chiave), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)) });
 setupOspiti({ state: () => state, api, ready, enter: () => enterDialog(), notice });
 setupGuardaroba({ state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, dove });
 setupViaggi({ state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, dove, badge: (n) => { $('apri-viaggi').dataset.attese = n || ''; }, luogo: (id, dove) => apriLuogo(id, dove), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)), scegli: (id) => select(id) });

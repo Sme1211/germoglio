@@ -11,7 +11,7 @@ let ui = null, aperto = null, visti = false;
 
 /** Un seme della serra, visto da vicino e chiamato per nome. */
 export const semeArt = (x) => drawGermoglio(x.genome, { stage: 0 }).replace('viewBox="0 24 240 234"', 'viewBox="42 104 156 152"');
-export const semeDa = (x) => semeFesta(x.genome.mutation)?.nome ?? (x.genitori?.length === 2 ? `Da ${x.genitori[0]} e ${x.genitori[1]}` : 'Selvatico');
+export const semeDa = (x) => semeFesta(x.genome.mutation)?.nome ?? (x.genitori?.length === 2 ? `Da ${x.genitori[0]} e ${x.genitori[1]}` : x.genome.mutation ? 'Seme raro' : 'Selvatico');
 
 /** Addobba il giardino per una festa, o lo rimette com'era. */
 export function addobba(festa, ora = document.body.dataset.ora) {

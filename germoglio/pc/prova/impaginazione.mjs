@@ -71,6 +71,8 @@ const VISTE = {
   giardino: async () => {}, scheda: async () => { await scegli(); await wait(700); },
   giochi: () => premi('#apri-giochi'), regola: async () => { await premi('#apri-giochi'); await premi('[data-gioco=ninfee]'); }, trasferimenti: () => premi('#apri-trasferimenti'), erbario: () => premi('#apri-erbario'),
   ...Object.fromEntries(['viaggi', 'desideri', 'traguardi', 'ricordi'].map((v) => [v, async () => { await premi('#apri-viaggi'); await wait(200); await js(`document.querySelector('#viaggi-voci [data-voce=${v}]')?.click()`); await wait(300); }])),
+  ...Object.fromEntries(['richieste', 'vassoio', 'semi', 'album'].map((l) => [`vivaio-${l}`, async () => { await premi('#apri-cura'); await wait(200); await js("document.querySelector('#luogo-voci [data-luogo=serra]')?.click()"); await wait(300); await premi('[data-l=vivaio]'); await wait(300); if (l !== 'richieste') await premi(`[data-pagina=${l === 'album' ? 'album' : 'vassoio'}]`); if (l === 'semi' && await js("Boolean(document.querySelector('[data-vi=prova]'))")) await premi('[data-vi=prova]'); await wait(300); }])),
+  classifica: async () => { await premi('#apri-giochi'); await js("document.querySelector('[data-torneo=lista][aria-expanded=false]')?.click()"); },
   semina: () => premi('#apri-semina'), profilo: () => premi('#apri-abbina'),
   ...Object.fromEntries(['nido', 'orto', 'stagno', 'radura', 'serra', 'mercatino'].map((l) => [l, async () => { await premi('#apri-cura'); await wait(200); await js(`document.querySelector('#luogo-voci [data-luogo=${l}]')?.click()`); await wait(500); }])),
 };

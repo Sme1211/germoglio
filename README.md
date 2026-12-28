@@ -16,7 +16,7 @@
 
 | Versione | Dispositivi | Prezzo | Cosa serve |
 |:---:|:---:|:---:|:---:|
-| **1.2.0** | Android 8, Wear OS 3, Windows 10 e successivi | gratis, senza pubblicità né acquisti | nessun account; Internet solo per scambi lontani, tempo vero e versioni nuove |
+| **1.3.0** | Android 8, Wear OS 3, Windows 10 e successivi | gratis, senza pubblicità né acquisti | nessun account; Internet solo per scambi lontani, tempo vero e versioni nuove |
 
 **Indice:** [Come si gioca](#come-si-gioca) · [Schermate](#schermate) · [Installare](#installare) · [Aggiornare](#aggiornare) · [Dati e rete](#dati-e-rete) · [Domande frequenti](#domande-frequenti) · [Il codice](#il-codice) · [Da collaudare](#da-collaudare)
 
@@ -63,6 +63,12 @@ Alba e tramonto seguono il sole vero. Sul telefono, se scegli il tuo paese, nel 
 
 <p align="center"><img src="immagini/ospiti.jpg" alt="Il quaderno degli ospiti, il guardaroba e gli accessori del mercatino" width="100%"></p>
 
+### Il vivaio
+
+<p align="center"><img src="immagini/vivaio.jpg" alt="Tre vicini nella serra, il vassoio dei semi e la classifica del torneo" width="100%"></p>
+
+Tre vicini cercano ognuno un cucciolo con certe parti. Scegli i genitori giusti, anche per quello che portano nascosto nel DNA, e tieni un seme su sei. Il cucciolo si mostra soltanto: resta con te.
+
 ### Sull'orologio
 
 <p align="center"><img src="immagini/orologio.jpg" alt="Schermate dell'app per l'orologio" width="100%"></p>
@@ -74,7 +80,9 @@ Porti con te un Germoglio alla volta: conta i passi, lo accarezzi, lo annaffi e 
 <p align="center"><img src="immagini/giochi-1.jpg" alt="Aquilone, Carriola, Gara di lumache e Campanelle" width="100%"></p>
 <p align="center"><img src="immagini/giochi-2.jpg" alt="Giardino zen, Mandala, Lucciole e Foglie sul fiume" width="100%"></p>
 
-Sono 31, da quelli di movimento a quelli da fare con calma.
+<p align="center"><img src="immagini/giochi-3.jpg" alt="Pesca allo stagno, Minigolf e Nascondino" width="100%"></p>
+
+Sono 34, da quelli di movimento a quelli da fare con calma. Ogni settimana tre di loro fanno un torneo contro sette vicini inventati dal gioco.
 
 ### Le feste
 

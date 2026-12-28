@@ -53,11 +53,12 @@ Le parti non ancora cresciute restano una sorpresa.
 Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Quello che si sblocca resta per sempre (`GET /api/collezione`). Il catalogo di tutto è `web/anteprima.html`.
 
 ## 5. Minigiochi
-- 5-a. Trentuno, con lo stesso codice nel browser e nelle app, in tre gruppi. I primi dieci: Lucciole, Pozzanghere, Aquilone, Soffione, Annaffia, Bruchi,
+- 5-a. Trentaquattro, con lo stesso codice nel browser e nelle app, in tre gruppi. I primi dieci: Lucciole, Pozzanghere, Aquilone, Soffione, Annaffia, Bruchi,
   Campanelle, Gara di lumache e, tra i calmi, Respiro e Ninna nanna. Regole in `comune/games.js`, partite in `web/giochi*.js`.
   Altri undici con le meccaniche dei passatempi classici, disegni e nomi nostri (`web/giochi-arcade.js`): Merenda, Su per i rami,
   Carriola, Ninfee, Rigori, Torre fiorita e, di testa, Tre in fila, Bolle, Coppie, Dov'è finito? e Tris.
   Altri quattro (`web/giochi-nuovi.js`): Bruco goloso, Palleggi, Talpe birichine e Fioritura.
+  Gli ultimi tre (`web/giochi-prato.js`): Pesca allo stagno, Minigolf (dodici buche, se ne giocano nove, a volte allo specchio) e Nascondino.
 - 5-a-bis. Relax (`web/giochi-relax.js`, `web/giochi-calmi.js`, suoni in `web/suoni.js`): Foglie sul fiume (meditazione guidata a parole
   nostre), Giardino zen, Suoni del giardino, Cerchi nell'acqua, Sassi in equilibrio, Mandala, Respiro (4-6, 4-4-4-4, 4-7-8) e Ninna nanna con
   otto canzoni: sette melodie libere da diritti e una nostra. Fiume, zen, suoni e cerchi durano da 2 a 20 minuti, a scelta; non si perde mai e lo schermo
@@ -173,7 +174,7 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Tocco NFC: il passaggio dei fogli è provato con test, tagli in ogni punto compresi. **Tra due telefoni veri è stato provato una volta e non ha funzionato**; la causa non è ancora trovata.
 - Postino: iscrizione, amicizia, dono e scambio provati da Internet con `prova.mjs`, non ancora da due telefoni.
 - Scambio con il codice: provato tra due app sul PC (`prova/scambi.mjs`), nel motore di Cloudflare in locale e con cento scambi interrotti a caso. **Non ancora tra due telefoni.**
-- Giochi: i 24 con punteggio simulati con giocatori finti di tre livelli (`test/robot.js`); i 7 di relax solo guardati nelle foto. È un modello, non persone vere.
+- Giochi: i 27 con punteggio simulati con giocatori finti di tre livelli (`test/robot.js`); i 7 di relax solo guardati nelle foto. È un modello, non persone vere.
 
 ## 17. Viaggi, desideri e traguardi (deciso il 27 dicembre 2026)
 - Viaggi (`comune/viaggi.js`, storie in `comune/viaggi-storie.js`): solo adulti, al massimo due via insieme. Prato lungo 1 ora, Bosco fitto 3, Lago basso 5 (dopo 3 viaggi),
@@ -181,7 +182,7 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Quello che troveranno è deciso alla partenza da un numero (`sorte`): telefono e server trovano le stesse cose, e riaprire il gioco non le cambia. Carattere, gusti e merenda contano.
 - Ventiquattro ricordi, sei per posto; quelli che mancano escono più spesso, i doppioni valgono 4, 9 o 25 gocce. Il diario tiene le ultime 40 storie.
 - Desideri (`comune/desideri.js`): tre al giorno in tutto il giardino, uguali su ogni schermo perché nascono da `serra.sale` e dalla data. Da 8 a 24 gocce, 10 in più se si esaudiscono tutti e tre.
-- Traguardi: quattordici, quattro livelli, 10, 25, 50 e 90 gocce. Si contano dal giardino com'è, quindi valgono anche per chi gioca da prima.
+- Traguardi: sedici, quattro livelli, 10, 25, 50 e 90 gocce. Si contano dal giardino com'è, quindi valgono anche per chi gioca da prima.
 - Pagina `web/viaggi.js`, disegni `web/viaggi-disegni.js`, prova `prova/viaggi.mjs`.
 
 ### Ospiti (regole in `comune/ospiti.js`)
@@ -197,6 +198,20 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Se ne porta uno alla volta e prende il posto di quello per il meteo: il tetto di cose addosso non cambia. Di ognuno ce n'è uno solo.
 - Tre scelte per ogni Germoglio: un accessorio, niente, oppure "sceglie da sé". In quel caso segue il tempo e ogni tanto pesca dall'armadio.
 - Chi viene donato parte senza accessorio: resta nel giardino.
+
+### Vivaio (regole in `comune/vivaio.js`, pagina `web/vivaio.js`, prova `prova/vivaio.mjs`)
+
+- Tre vicini al massimo, uno nuovo ogni otto ore. Chiedono parti che una coppia del giardino può davvero dare, in vista o nascoste: la richiesta nasce possibile e una facile c'è sempre.
+- Una parte all'inizio, due dopo due vicini contenti, tre dopo otto. Valgono 40, 80 e 140 gocce. Nessuna scadenza; un vicino al giorno si può cambiare, sempre se la richiesta è diventata impossibile.
+- Vale solo chi nasce da due adulti del giardino dopo la richiesta e ha già messo il primo germoglio. Il cucciolo non si perde mai.
+- Vassoio: sei semi degli stessi genitori, il primo del giorno gratis, poi 12 gocce. Si vede solo quello che i vicini cercano. Uno va nella serra, gli altri no.
+- Ogni cinque vicini un seme raro; se la serra è piena aspetta.
+
+### Torneo (regole in `comune/torneo.js`, riquadro `web/torneo.js`)
+
+- Da lunedì a domenica, tre giochi non di relax. Punti in percentuale di una partita normale, tetto 200 per gioco.
+- Sette rivali inventati, e la pagina lo dice. I loro punti nascono da un numero del giardino e crescono durante la settimana.
+- Premi 90, 65 e 45 gocce con coppa, 25 a chi ha giocato. Arrivano da soli al cambio di settimana, anche senza aprire il gioco quel giorno.
 
 ## 18. Server facoltativo (in via di ritiro)
 

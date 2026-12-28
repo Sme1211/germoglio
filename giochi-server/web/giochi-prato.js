@@ -176,7 +176,7 @@ export function nascondino(k) {
   let spazi, passo, giro = 0, fase = 'conta', orologio = 0, amici = [], sbircia = null, prossimo = 0, scosso = null, errore = 0;
   function misura() {
     const [c, r] = k.W > k.H ? [4, 3] : [3, 4], alto = k.H * 0.38, giu = k.H - 30; passo = Math.min((k.W - 24) / c, (giu - alto) / (r - 0.65) * 1.35);
-    spazi = Array.from({ length: c * r }, (_, i) => { const q = Math.floor(i / c); return { i, x: ((i % c) + 0.5 + (q % 2 ? 0.08 : -0.08)) * ((k.W - 24) / c) + 12, y: alto + ((giu - alto) * q) / (r - 1), s: (passo / 118) * (0.86 + 0.14 * (q / (r - 1))), che: POSTI[(i * 5 + q) % POSTI.length] }; });
+    spazi = Array.from({ length: c * r }, (_, i) => { const q = Math.floor(i / c), largo = c === 4 && !q; return { i, x: ((i % c) + 0.5 + (largo ? [-0.1, -0.3, 0.3, 0.1][i] : q % 2 ? 0.08 : -0.08)) * ((k.W - 24) / c) + 12, y: alto + ((giu - alto) * q) / (r - 1), s: (passo / 118) * (0.86 + 0.14 * (q / (r - 1))), che: POSTI[(i * 5 + q) % POSTI.length] }; });
   }
   misura();
   const quanti = () => Math.min(7, 2 + Math.floor(giro * 0.75)), corsa = () => Math.max(0.55, 1.15 - giro * 0.07);

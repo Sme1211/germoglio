@@ -1,6 +1,14 @@
 // La pagina Novità: la versione più recente in cima. "numero" cresce a ogni aggiornamento di pagine,
 // disegni e regole: l'app lo usa per capire se quello che ha è già l'ultimo.
 export const NOVITA = [
+  { numero: 22, data: '2026-12-29', titolo: 'Vivaio e giochi nuovi', voci: [
+    'Il vivaio, dentro la Serra: tre vicini cercano ognuno un cucciolo con certe parti. Scegli i genitori, guarda sei semi controluce e tieni quello giusto. Il cucciolo si mostra soltanto: resta con te.',
+    'Per ogni parte il gioco dice chi ce l\'ha in vista e chi la porta nascosta nel DNA. Le richieste non scadono. Ogni cinque vicini contenti arriva un seme raro.',
+    'Tre giochi nuovi: Pesca allo stagno, Minigolf e Nascondino.',
+    'Il torneo della settimana: tre giochi, la tua partita migliore di ognuno, sette vicini inventati dal gioco in classifica. Coppe per i primi tre, gocce per tutti quelli che giocano.',
+    'Due traguardi nuovi: Vicini contenti e Bacheca delle coppe.',
+    'Orologio: i tasti rispondono subito. Prima, mentre arrivavano i disegni dal telefono, restavano fermi su "Un attimo".',
+  ] },
   { numero: 21, data: '2026-12-28', titolo: 'Ospiti e guardaroba', voci: [
     'Nel giardino passano dodici animali. Ognuno cerca qualcosa: un oggetto nel prato, una stagione, un\'ora, la pioggia. Tocca chi arriva per salutarlo.',
     'Il quaderno degli ospiti, dentro Viaggi, tiene il conto delle visite e dà un indizio per chi manca. Chi passa a gioco chiuso lascia le impronte.',
