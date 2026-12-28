@@ -53,6 +53,7 @@ export const ARREDI = {
 const NORMALE = {
   merenda: 113, rami: 166, carriola: 352, ninfee: 152, rigori: 15, torre: 42, frutti: 288, bolle: 376, coppie: 53, vasi: 23, tris: 23, fioritura: 427,
   bruco: 25, palleggi: 31, talpe: 84, lucciole: 68, pozzanghere: 523, aquilone: 54, soffione: 16, annaffia: 33, memoria: 57, bruchi: 69, lumache: 214,
+  pesca: 100, minigolf: 52, nascondino: 52,
   fiume: 5, zen: 5, suoni: 5, cerchi: 12, sassi: 6, mandala: 30, respiro: 12, 'ninna-nanna': 40, rugiada: 40, apine: 40, corda: 40,
 };
 export const normale = (gioco) => NORMALE[gioco] ?? 50;

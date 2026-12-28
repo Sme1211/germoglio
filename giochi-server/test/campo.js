@@ -6,13 +6,14 @@ import * as quiet from '../web/giochi-calmi.js';
 import * as arcade from '../web/giochi-arcade.js';
 import * as fresh from '../web/giochi-nuovi.js';
 import * as relax from '../web/giochi-relax.js';
+import * as meadow from '../web/giochi-prato.js';
 import { SUONI } from '../web/suoni.js';
 import { mescola } from '../comune/luce.js';
 import { readFileSync } from 'node:fs';
 
 /** I nomi delle figure, letti dal file: quello vero ha bisogno del browser. */
-const FIGURE = new Set(); { const testo = readFileSync(new URL('../web/figure.js', import.meta.url), 'utf8'), da = testo.slice(testo.indexOf('export const FIGURE')); for (const [, nome] of da.matchAll(/\b([a-z]+\d*): (?:V|F|\[)/g)) FIGURE.add(nome); for (const [, nome] of da.matchAll(/`([a-z]+)\$\{i(?: \+ 1)?\}`/g)) for (let i = 0; i < 13; i++) FIGURE.add(nome + i); }
-export const PLAY = { ...active, ...quiet, 'ninna-nanna': quiet.ninnaNanna, ...arcade, ...fresh, ...relax };
+const FIGURE = new Set(); { const testo = readFileSync(new URL('../web/figure.js', import.meta.url), 'utf8'), da = testo.slice(testo.indexOf('export const FIGURE')); for (const [, nome] of da.matchAll(/\b([a-z]+\d*): (?:V|F|\[)/g)) FIGURE.add(nome); for (const [, nome] of da.matchAll(/`([a-z]+)\$\{i(?: \+ 1)?\}`/g)) for (let i = 0; i < 13; i++) FIGURE.add(nome + i); for (const x of ['coniglio', 'riccio', 'rana', 'scoiattolo', 'volpe', 'gufo']) FIGURE.add(`amico-${x}`); }
+export const PLAY = { ...active, ...quiet, 'ninna-nanna': quiet.ninnaNanna, ...arcade, ...fresh, ...relax, ...meadow };
 export const SHAPES = [[360, 740], [640, 360], [360, 480]];
 globalThis.Path2D ??= class {};
 

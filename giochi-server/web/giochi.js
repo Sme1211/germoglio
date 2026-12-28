@@ -8,6 +8,7 @@ import * as quiet from '/giochi-calmi.js';
 import * as arcade from '/giochi-arcade.js';
 import * as fresh from '/giochi-nuovi.js';
 import * as relax from '/giochi-relax.js';
+import * as meadow from '/giochi-prato.js';
 import { illuminaSvg, mescola } from '/comune/luce.js';
 import { velo } from '/meteo-disegni.js';
 import { erbaDallAlto, nuvola, quadro } from '/paesaggio.js';
@@ -22,6 +23,7 @@ const PLAY = {
   lucciole: active.lucciole, pozzanghere: active.pozzanghere, aquilone: active.aquilone, soffione: active.soffione, annaffia: active.annaffia, bruchi: active.bruchi,
   memoria: quiet.memoria, lumache: quiet.lumache, respiro: quiet.respiro, 'ninna-nanna': quiet.ninnaNanna,
   bruco: fresh.bruco, palleggi: fresh.palleggi, talpe: fresh.talpe, fioritura: fresh.fioritura,
+  pesca: meadow.pesca, minigolf: meadow.minigolf, nascondino: meadow.nascondino,
   fiume: relax.fiume, zen: relax.zen, suoni: relax.suoni, cerchi: relax.cerchi, sassi: relax.sassi, mandala: relax.mandala,
 };
 const $ = (id) => document.getElementById(id);

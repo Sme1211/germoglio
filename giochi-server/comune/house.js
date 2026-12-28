@@ -19,6 +19,8 @@ import * as V from './viaggi.js';
 import * as D from './desideri.js';
 import * as O from './ospiti.js';
 import * as A from './guardaroba.js';
+import * as W from './vivaio.js';
+import * as T from './torneo.js';
 import { compleannoDa } from './compleanno.js';
 
 export { GardenError, cleanName };
@@ -62,6 +64,8 @@ export class House {
     this.state.viaggi = V.apriViaggi(this.state.viaggi);
     this.state.desideri = D.apriDesideri(this.state.desideri);
     this.state.ospiti = O.apriOspiti(this.state.ospiti, randomHex(6));
+    this.state.vivaio = W.apriVivaio(this.state.vivaio, randomHex(6));
+    this.state.torneo = T.apriTorneo(this.state.torneo, randomHex(6));
     this.state.guardaroba = A.apriGuardaroba(this.state.guardaroba, this.state.creatures);
     // Chi risulta in viaggio e chi ha un biglietto devono essere gli stessi: nessuno resta per strada.
     for (const id of Object.keys(this.state.viaggi.via)) if (this.state.creatures[id]?.place !== V.VIAGGIO) delete this.state.viaggi.via[id];
@@ -216,6 +220,26 @@ export class House {
     return { giorno: localDay(this.now()), oggi: oggi.map(D.mostra), tutti: D.PREMIO_TUTTI, traguardi: D.traguardi(this.state) };
   }
 
+  // ---------- il vivaio (regole in vivaio.js) ----------
+  /** prova: un vassoio di semi da due adulti. scegli: uno va in serra. mostra: il cucciolo giusto davanti al vicino. passa: un altro vicino. */
+  vivaio(a, by) {
+    this.tick();
+    const { vivaio: s, cura, serra } = this.state, now = this.now(), oggi = localDay(now);
+    if (a.k === 'vivaio-scegli') return W.scegli(s, serra, a.quale, now, by);
+    if (a.k === 'vivaio-passa') { W.passa(s, a.n, oggi, this.list(), now); W.bussano(s, serra, this.adulti(), now); return {}; }
+    if (a.k === 'vivaio-prova') {
+      if (!/^[0-9a-f]{12}$/.test(a.seme)) throw new GardenError('Seme non valido');
+      if (!a.madre || !a.padre) throw new GardenError('Scegli una femmina e un maschio');
+      const quanto = W.costo(s, oggi), { parents } = this.couple(a.madre, a.padre, a.seme);
+      if (cura.rugiada < quanto) throw new GardenError(`Un altro vassoio costa ${quanto} gocce: ne hai ${cura.rugiada}. Domani il primo è di nuovo gratis`, 409);
+      cura.rugiada -= quanto; W.prova(s, ...parents.map((p) => this.get(p)), a.seme, oggi); return { costo: quanto };
+    }
+    if (a.k !== 'vivaio-mostra') throw new GardenError('Azione sconosciuta');
+    const c = this.presente(this.get(a.id)), r = W.mostra(s, c, a.n, now); cura.rugiada += r.dai; W.bussano(s, serra, this.adulti(), now);
+    return { ...r, creature: this.view(c) };
+  }
+  adulti() { return this.list().filter((c) => c.stage === 3).sort((a, b) => (a.id < b.id ? -1 : 1)); }
+
   // ---------- la serra dei semi (regole in serra.js) ----------
   /** I semi che nascono da soli: il regalo di una festa e, ogni due mesi, quello di due genitori. */
   germoglia() {
@@ -360,11 +384,12 @@ export class House {
     const rugiada = C.gocce(game, points);
     this.state.cura.rugiada += rugiada;
     this.segna('gioco', { id, cosa: game, punti: points });
+    const torneo = T.segna(this.state.torneo, game, points, this.now());
     const best = this.state.records[game];
     const record = points > (best?.points ?? 0);
     if (record) this.state.records[game] = { points: Math.floor(points), at: this.now(), by, who: c.id };
     this.settle(c);
-    return { counted, left: G.GAME_LIMIT - day.games, record, rugiada, ...(pasto !== null && { pasto }) };
+    return { counted, left: G.GAME_LIMIT - day.games, record, rugiada, ...(torneo && { torneo }), ...(pasto !== null && { pasto }) };
   }
 
   /** Un Germoglio sta in un posto solo; un dispositivo ne porta uno solo. */
@@ -558,6 +583,8 @@ export class House {
     if (a.k === 'premio') return this.premio(a);
     if (a.k === 'saluta') return this.saluta(a);
     if (a.k === 'abito') return this.armadio(a);
+    if (a.k === 'torneo-visto') { this.tick(); if (this.state.torneo.esito) this.state.torneo.esito.visto = true; return {}; }
+    if (String(a.k).startsWith('vivaio-')) return this.vivaio(a, by);
     if (String(a.k).startsWith('serra-')) return this.serra(a, by);
     if (!/^[0-9a-f]{10}$/.test(a.id)) throw new GardenError('Germoglio non valido');
     if (a.k === 'seme') return this.plant({ id: a.id, name: a.nome, seed: a.seme, by });
@@ -617,6 +644,8 @@ export class House {
     for (const c of this.list()) this.settle(c);
     this.germoglia();
     O.impronte(this.state.ospiti, now, this.inMostra());
+    W.bussano(this.state.vivaio, this.state.serra, this.adulti(), now);
+    this.state.cura.rugiada += T.gira(this.state.torneo, now);
     return crossed;
   }
 
@@ -692,7 +721,7 @@ export class House {
     return Object.fromEntries(Object.entries(this.state.records).map(([game, r]) => [game, { points: r.points, at: r.at, by: this.state.players[r.by]?.nick ?? null, who: this.known(r.who)?.name ?? null }]));
   }
   snapshot() {
-    return { now: this.now(), weather: this.currentWeather(), records: this.records(), cura: this.curaView(), serra: this.serraView(), viaggi: this.viaggiView(), desideri: this.desideriView(), ospiti: this.ospitiView(), guardaroba: this.state.guardaroba, maxGrowing: MAX_GROWING, players: Object.keys(this.state.players).length, creatures: this.list().sort((a, b) => a.plantedAt - b.plantedAt).map((c) => this.view(c)),
+    return { now: this.now(), weather: this.currentWeather(), records: this.records(), cura: this.curaView(), serra: this.serraView(), viaggi: this.viaggiView(), desideri: this.desideriView(), ospiti: this.ospitiView(), guardaroba: this.state.guardaroba, vivaio: W.vista(this.state.vivaio, this.list(), localDay(this.now()), this.now()), torneo: T.vista(this.state.torneo, this.now()), maxGrowing: MAX_GROWING, players: Object.keys(this.state.players).length, creatures: this.list().sort((a, b) => a.plantedAt - b.plantedAt).map((c) => this.view(c)),
       donated: Object.values(this.state.donated).sort((a, b) => b.given.at - a.given.at).map((c) => ({ ...this.view(c), mood: 'felice', wear: null, place: { id: 'donato', name: c.given.to } })) };
   }
 }

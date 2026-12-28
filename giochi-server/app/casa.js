@@ -37,7 +37,7 @@ let house = open(saved.stato);
 // La prima volta con questa versione si richiede il giardino intero: serve a capire se il server conosce le cose nuove.
 if (N.abbinato() && saved.vecchio === undefined) saved.revisione = null;
 /** Quello che un server più vecchio non sa rivivere: finché si è collegati a lui non si comincia, altrimenti andrebbe perso. */
-const NUOVE = new Set(['parti', 'torna', 'zaino', 'premio', 'saluta', 'abito', 'vesti']);
+const NUOVE = new Set(['parti', 'torna', 'zaino', 'premio', 'saluta', 'abito', 'vesti', 'vivaio-prova', 'vivaio-scegli', 'vivaio-mostra', 'vivaio-passa', 'torneo-visto']);
 function open(state) { const h = new House(state); h.weather = cielo(); return h; }
 /** Il tempo vero, se si è scelto un posto: le previsioni valgono anche senza rete. Altrimenti il giardino ha il suo, di stagione. */
 function cielo() { const w = previsto(leggiTempo(read('meteo')), Date.now()); return w && { ...w, at: Date.now() }; }
@@ -73,6 +73,8 @@ const ACTIONS = [
   [/^\/api\/desideri$/, (_, b) => ({ ...b, k: 'premio' })],
   [/^\/api\/ospiti$/, (_, b) => ({ ospite: b.ospite, k: 'saluta' })],
   [/^\/api\/guardaroba$/, (_, { fa, ...b }) => ({ ...b, k: fa === 'compra' ? 'abito' : 'vesti' })],
+  [/^\/api\/vivaio$/, (_, { fa, ...b }) => ({ ...b, k: `vivaio-${fa}`, ...(fa === 'prova' && { seme: randomHex(6) }) })],
+  [/^\/api\/torneo$/, () => ({ k: 'torneo-visto' })],
   // Donare e ricevere non hanno un indirizzo: li decide solo uno scambio finito.
   [/^\/api\/germogli\/([0-9a-f]+)\/(cura|gioco|nome|luogo)$/, (m, b) => ({ ...b, k: m[2], id: m[1] })],
 ];

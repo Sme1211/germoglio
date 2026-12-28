@@ -43,12 +43,11 @@ class MainActivity : ComponentActivity() {
                 WatchApp(
                     state = state,
                     stepsAllowed = stepsAllowed,
-                    onPair = { code -> lifecycleScope.launch { Home.pair(code) } },
                     onAskSteps = { askSteps.launch(Steps.PERMISSION) },
                     onTake = { c -> lifecycleScope.launch { Home.move(c, withMe = true) } },
                     onSeed = { lifecycleScope.launch { Home.plant() } },
                     onReturn = { c -> lifecycleScope.launch { Home.move(c, withMe = false) } },
-                    onSync = { lifecycleScope.launch { Home.sync(wifi = true) } },
+                    onSync = { lifecycleScope.launch { Home.syncNow() } },
                     onPhone = { lifecycleScope.launch { if (Home.pairPhone()) Steps.schedule(applicationContext) } },
                 )
             }

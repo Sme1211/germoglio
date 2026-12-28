@@ -8,6 +8,7 @@ import { LEVELS, SIMULATED, simulate, survey } from './robot.js';
 import { hasMove, matches, reply, saved, won } from '../web/giochi-arcade.js';
 import * as fresh from '../web/giochi-nuovi.js';
 import * as relax from '../web/giochi-relax.js';
+import { BUCHE, rotola } from '../web/giochi-prato.js';
 import { SONGS, songOf } from '../web/canzoni.js';
 import { SUONI, Ambiente } from '../web/suoni.js';
 
@@ -224,4 +225,28 @@ test('giocatori finti di tre bravure: ogni partita finisce, non annoia e chi è 
 test('rami: la foglia secca ricresce, quindi non si resta mai bloccati', () => {
   let still = 0; for (let i = 0; i < 40; i++) if (!simulate('rami', 'normale', { max: 400 }).ended) still++;
   assert.equal(still, 0);
+});
+
+test('minigolf: ogni buca si può fare, anche allo specchio, e la pallina non esce mai dal campo', () => {
+  assert.equal(BUCHE.length, 12);
+  for (const [n, b] of BUCHE.entries()) {
+    let ok = 0; for (let i = 0; i < 6000 && !ok; i++) {
+      const p = { x: b.da[0], y: b.da[1], vx: 0, vy: 0 }, a = Math.random() * 7, v = 120 + Math.random() * 520; let t = Math.random() * 9, che = null;
+      for (let colpo = 0; colpo < 3 && che !== 'buca' && che !== 'acqua'; colpo++) { const d = colpo ? Math.atan2(b.a[1] - p.y, b.a[0] - p.x) + (Math.random() - 0.5) * 0.5 : a, f = colpo ? 100 + Math.random() * 300 : v; p.vx = Math.cos(d) * f; p.vy = Math.sin(d) * f; for (let q = 0; q < 900 && Math.hypot(p.vx, p.vy) > 0 && che !== 'buca' && che !== 'acqua'; q++) { che = rotola(b, p, t, 1 / 180); t += 1 / 180; assert.ok(p.x > -9 && p.x < 309 && p.y > -9 && p.y < 529, `buca ${n}: ${p.x} ${p.y}`); } }
+      if (che === 'buca') ok++;
+    }
+    assert.ok(ok, `buca ${n}: impossibile`);
+  }
+});
+
+test('pesca: tirarne su tre insieme vale di più, e la scarpa li fa scappare', () => {
+  const k = field('pesca', 360, 740), { branco, amo } = k.game.vede(); branco.length = 0; k.game.down({ x: 180, y: 500, id: 1 }); for (let i = 0; i < 90; i++) { k.game.vede().branco.length = 0; k.step(); }
+  const metti = (kind) => { k.game.vede().branco.push({ kind, s: 1, x: amo.x - 12, y: amo.y, v: 1, f: 0 }); k.step(); };
+  metti('carpa0'); metti('carpa0'); metti('carpa1'); assert.equal(k.game.vede().presi.length, 3); k.game.up(); for (let i = 0; i < 200; i++) { k.game.vede().branco.length = 0; k.step(); } assert.equal(k.score, 1 + 1 + 2 + 3);
+  k.game.down({ x: 180, y: 500, id: 1 }); for (let i = 0; i < 90; i++) { k.game.vede().branco.length = 0; k.step(); } metti('carpaoro'); metti('scarpa'); assert.equal(k.game.vede().presi.length, 0);
+});
+
+test('nascondino: chi guarda li trova tutti, chi tocca a caso perde secondi', () => {
+  const k = field('nascondino', 360, 740); while (k.game.vede().fase === 'conta') k.step(); const { amici, spazi } = k.game.vede(), vuoto = spazi.find((s) => !amici.some((a) => a.i === s.i)), prima = k.left;
+  k.tap(vuoto.x, vuoto.y - 20); assert.ok(prima - k.left > 2.9); for (const a of amici) k.tap(spazi[a.i].x, spazi[a.i].y - 20); assert.equal(k.score, amici.length); assert.equal(k.game.vede().fase, 'trovati');
 });

@@ -29,7 +29,6 @@ import com.sme1211.germoglio.ui.GermoglioTheme
 import com.sme1211.germoglio.ui.GrownScreen
 import com.sme1211.germoglio.ui.IntroScreen
 import com.sme1211.germoglio.ui.Outcome
-import com.sme1211.germoglio.ui.PairScreen
 import com.sme1211.germoglio.ui.ResultScreen
 import com.sme1211.germoglio.ui.ActivityScreen
 import com.sme1211.germoglio.ui.WelcomeScreen
@@ -76,9 +75,6 @@ class SchermateTest {
     }
 
     @Test
-    fun abbina() = shoot("abbina") { PairScreen(false, null) {} }
-
-    @Test
     fun scegli() = shoot("scegli") {
         ChooseScreen(listOf(peggy.copy(stage = 0, kind = "Seme"), peggy.copy(id = "b2", name = "Bruno", kind = "Arbusto")), { if (it.id == "a1") drawings[0] else drawings[2] }, false, null, {}, {}, {})
     }
@@ -108,7 +104,7 @@ class SchermateTest {
     fun respiro() = field("gioco-respiro", Breath(Random(1)), 13.2f, 1) { it.press(0f, 0f) }
 
     @Test
-    fun menu() = shoot("menu") { MenuScreen(HomeState(deviceId = "io", snapshot = Snapshot(creatures = listOf(peggy.copy(place = Place("io"))))), true, {}, {}, {}, {}) }
+    fun menu() = shoot("menu") { MenuScreen(HomeState(deviceId = "io", snapshot = Snapshot(creatures = listOf(peggy.copy(place = Place("io")))), byPhone = true), true, {}, {}, {}, {}, {}) }
 
     @Test
     fun giochi() = shoot("giochi") { GamesScreen("Peggy", 2, { if (it == "corda") 31 else 0 }) {} }
@@ -120,7 +116,7 @@ class SchermateTest {
     fun risultato() = shoot("gioco-risultato") { ResultScreen(WRIST_GAMES[1], "Peggy", 42, Outcome(true, true, "Mi sono divertita un sacco"), {}, {}) }
 
     @Test
-    fun benvenuto() = shoot("benvenuto") { WelcomeScreen(false, null, {}, {}, {}) }
+    fun benvenuto() = shoot("benvenuto") { WelcomeScreen(false, null, {}, {}) }
 
     @Test
     fun attivita() = shoot("attivita") {

@@ -4,6 +4,7 @@ import { field } from './campo.js';
 import { matches, reply, won } from '../web/giochi-arcade.js';
 import { slide } from '../web/giochi-nuovi.js';
 import * as relax from '../web/giochi-relax.js';
+import * as meadow from '../web/giochi-prato.js';
 
 /** delay: riflessi in secondi. miss: errore di mira. timing: errore a tempo. lapse: quanto spesso si distrae. think: tempo per decidere. */
 export const LEVELS = {
@@ -174,6 +175,33 @@ const BOTS = {
   lumache(k, p) {
     const { beat, every } = k.game.vede(), n = Math.round(beat / every); if (p.n === n || Math.abs(beat - n * every) > every * 0.4 || beat > n * every) return;
     p.n = n; if (!p.slip()) p.later(n * every - beat + gauss() * p.L.timing, () => k.tap(1, 1));
+  },
+  pesca(k, p) {
+    if (!p.every('dito', 0.12 + p.L.delay * 0.4)) return;
+    const { amo, branco, presi, y0 } = k.game.vede(), pieno = presi.length >= (p.L.lapse > 0.1 ? 1 : p.L.lapse > 0.05 ? 2 : 3); if (pieno || (presi.length && k.left < 5)) return k.game.up();
+    const buoni = branco.filter((b) => b.kind !== 'scarpa' && b.v < 145 && b.x > 10 && b.x < k.W - 10), b = near(buoni, (q) => Math.hypot(q.x - amo.x, q.y - amo.y) - (p.L.lapse < 0.05 && q.kind !== 'carpa0' ? 60 : 0)); if (!b || p.slip()) return;
+    const scarpa = !p.slip(3) && branco.some((q) => q.kind === 'scarpa' && Math.hypot(q.x - amo.x, q.y - amo.y) < 44); if (scarpa) return k.game.up();
+    const t = Math.hypot(b.x - amo.x, b.y - amo.y) / 300; k.game.down({ x: b.x + b.s * (b.v * t + 12) + p.miss(0.8), y: Math.max(y0 + 14, b.y + p.miss(0.8)), id: 1 });
+  },
+  minigolf(k, p) {
+    const v = k.game.vede(); if (v.gira || v.attesa || !p.every('colpo', p.L.think + 0.8)) return;
+    // Prova qualche colpo nella testa: chi è bravo ne immagina di più, e poi la mano sbaglia un po'.
+    let meglio = null; const quanti = Math.round(26 / p.L.think);
+    for (let i = 0; i < quanti; i++) {
+      const dritto = Math.atan2(v.b.a[1] - v.p.y, v.b.a[0] - v.p.x), a = i === 0 ? dritto : dritto + (Math.random() - 0.5) * 2.6, f = v.forza * (0.3 + Math.random() * 0.7), q = { x: v.p.x, y: v.p.y, vx: Math.cos(a) * f, vy: Math.sin(a) * f }; let esito = null, t = v.t;
+      for (let n = 0; n < 420 && Math.hypot(q.vx, q.vy) > 0 && esito !== 'buca' && esito !== 'acqua'; n++) { esito = meadow.rotola(v.b, q, t, 1 / 90); t += 1 / 90; }
+      const voto = esito === 'buca' ? 0 : esito === 'acqua' ? 900 : Math.hypot(q.x - v.b.a[0], q.y - v.b.a[1]) + 20; if (!meglio || voto < meglio.voto) meglio = { voto, a, f };
+    }
+    const a = meglio.a + gauss() * p.L.miss * 0.006, f = meglio.f * (1 + gauss() * p.L.miss * 0.009); k.game.colpisci(Math.cos(a) * f, Math.sin(a) * f);
+  },
+  nascondino(k, p) {
+    const { fase, amici, spazi, sbircia } = k.game.vede(); if (fase !== 'cerca') { p.dimentica = null; return; }
+    // Chi ha poca memoria perde di vista qualcuno, e tira a indovinare o aspetta che sbirci.
+    p.dimentica ??= new Set(amici.filter((_, i) => Math.random() < p.L.lapse * 0.9 + Math.max(0, i + 2 - p.L.memory * 0.7) * 0.16).map((a) => a.i));
+    if (sbircia && !p.slip()) p.dimentica.delete(sbircia.i);
+    if (!p.every('tocco', 0.3 + p.L.delay * 1.4)) return;
+    const a = amici.find((q) => !q.preso && !p.dimentica.has(q.i)), i = a ? a.i : Math.random() < p.L.lapse * 1.6 ? Math.floor(Math.random() * spazi.length) : null; if (i === null) return;
+    k.tap(spazi[i].x + p.miss(0.7), spazi[i].y - 26 * spazi[i].s + p.miss(0.7));
   },
   sassi(k, p) {
     if (!k.game.ready() || !p.every('sasso', p.L.think * 2.2)) return;

@@ -10,8 +10,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +27,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,7 +66,6 @@ import com.sme1211.germoglio.core.Voice
 import com.sme1211.germoglio.core.WRIST_GAMES
 import com.sme1211.germoglio.core.WristGame
 import com.sme1211.germoglio.core.isNight
-import com.sme1211.germoglio.core.isPairingCode
 import com.sme1211.germoglio.data.Home
 import com.sme1211.germoglio.data.HomeState
 import kotlinx.coroutines.delay
@@ -89,7 +85,6 @@ private val CLOCK = DateTimeFormatter.ofPattern("HH:mm")
 fun WatchApp(
     state: HomeState,
     stepsAllowed: Boolean,
-    onPair: (String) -> Unit,
     onAskSteps: () -> Unit,
     onTake: (Creature) -> Unit,
     onSeed: () -> Unit,
@@ -111,9 +106,9 @@ fun WatchApp(
         composable("insieme") {
             val c = state.companion
             if (!state.paired) {
-                WelcomeScreen(state.busy, state.error, onPhone, { nav.navigate("codice") }, activity)
+                WelcomeScreen(state.busy, state.error, onPhone, activity)
             } else if (c == null) {
-                ChooseScreen(state.snapshot.creatures.filter { it.inGarden }, { art(it, it.mood) }, state.busy, state.error, onTake, onSeed, onSync, activity)
+                ChooseScreen(state.snapshot.creatures.filter { it.inGarden }, { art(it, it.mood) }, state.busy, state.error, onTake, onSeed, onSync, activity, onPhone.takeUnless { state.byPhone })
             } else {
                 CompanionScreen(
                     creature = c,
@@ -130,17 +125,12 @@ fun WatchApp(
                 )
             }
         }
-        composable("codice") {
-            // Abbinato: il codice non serve più, si torna alla prima pagina.
-            LaunchedEffect(state.paired) { if (state.paired) nav.popBackStack() }
-            PairScreen(state.busy, state.error, onPair)
-        }
         composable("attivita") {
             val today = LocalDate.now()
             ActivityScreen((6L downTo 0L).map { state.ledger.day(today.minusDays(it).toString()) }, stepsAllowed, onAskSteps)
         }
         composable("menu") {
-            MenuScreen(state, stepsAllowed, onAskSteps, onSync, { nav.navigate(it) }) { c -> onReturn(c); nav.popBackStack() }
+            MenuScreen(state, stepsAllowed, onAskSteps, onSync, onPhone, { nav.navigate(it) }) { c -> onReturn(c); nav.popBackStack() }
         }
         composable("giochi") {
             state.companion?.let { c -> GamesScreen(c.name, Home.gamesLeft(c), Home::best) { nav.navigate("partita/${it.key}") } }
@@ -155,44 +145,6 @@ fun WatchApp(
             if (game != null && c != null) {
                 MatchScreen(game, c.name, c.stage, Home.best(game.key), { if (it) sad else glad }, { Home.played(c, game.key, it) }) { nav.popBackStack() }
             }
-        }
-    }
-}
-
-// ---------- abbinamento ----------
-@Composable
-fun PairScreen(busy: Boolean, error: String?, onPair: (String) -> Unit) {
-    var code by rememberSaveable { mutableStateOf("") }
-    LaunchedEffect(error, busy) { if (error != null && !busy) code = "" }
-    Column(Modifier.fillMaxSize().background(Gm.Nero), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(20.dp))
-        val label = when {
-            busy -> "Un attimo..."
-            code.isNotEmpty() -> code.padEnd(6, '·').chunked(3).joinToString(" ")
-            error != null -> error
-            else -> "Codice dal giardino"
-        }
-        Text(
-            label,
-            color = if (error != null && code.isEmpty() && !busy) Gm.Sole else Gm.Linfa,
-            fontSize = if (code.isEmpty() || busy) 14.sp else 20.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            modifier = Modifier.width(140.dp).height(36.dp),
-        )
-        for (row in listOf("123", "456", "789", "<0")) Row(Modifier.width(if (row.length == 2) 146.dp else 156.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            for (k in row) Box(
-                Modifier.padding(vertical = 2.dp).size(if (k == '<') 46.dp else 48.dp, 34.dp).clip(RoundedCornerShape(17.dp)).background(Gm.Muschio)
-                    .clickable(enabled = !busy, role = Role.Button) {
-                        if (k == '<') code = code.dropLast(1) else if (code.length < 6) {
-                            code += k
-                            if (isPairingCode(code)) onPair(code)
-                        }
-                    }
-                    .semantics { contentDescription = if (k == '<') "Cancella" else k.toString() },
-                Alignment.Center,
-            ) { Text(if (k == '<') "Canc" else k.toString(), color = Gm.Linfa, fontSize = if (k == '<') 14.sp else 19.sp) }
-            if (row.length == 2) Spacer(Modifier.width(46.dp))
         }
     }
 }
@@ -319,6 +271,8 @@ fun ChooseScreen(
     onSeed: () -> Unit,
     onSync: () -> Unit,
     onActivity: () -> Unit = {},
+    /** Solo per chi era collegato al server di casa, che non serve più. */
+    onPhone: (() -> Unit)? = null,
 ) = Page {
     item { Title("Chi viene con te?") }
     if (busy) item { Note("Un attimo...") } else error?.let { item { Note(it, warn = true) } }
@@ -336,6 +290,7 @@ fun ChooseScreen(
             modifier = Modifier.fillMaxWidth(),
         )
     }
+    onPhone?.let { item { Line("Collega il telefono", "Il server di casa non serve più", enabled = !busy, onClick = it) } }
     item { Line("Pianta un seme nuovo", "Nasce qui, sul polso", enabled = !busy, onClick = onSeed) }
     item { Line("Aggiorna", null, enabled = !busy, onClick = onSync) }
     item { Line("Attività", null, onClick = onActivity) }
@@ -343,7 +298,7 @@ fun ChooseScreen(
 
 // ---------- menu ----------
 @Composable
-fun MenuScreen(state: HomeState, stepsAllowed: Boolean, onAskSteps: () -> Unit, onSync: () -> Unit, onOpen: (String) -> Unit, onReturn: (Creature) -> Unit) = Page {
+fun MenuScreen(state: HomeState, stepsAllowed: Boolean, onAskSteps: () -> Unit, onSync: () -> Unit, onPhone: () -> Unit, onOpen: (String) -> Unit, onReturn: (Creature) -> Unit) = Page {
     val c = state.companion
     val day = state.ledger.day(Home.today())
     item { Title(c?.name ?: "Germoglio") }
@@ -359,7 +314,9 @@ fun MenuScreen(state: HomeState, stepsAllowed: Boolean, onAskSteps: () -> Unit, 
     if (c != null) item { Line("Trasferisci nel giardino", if (state.busy) "Un attimo..." else null, enabled = !state.busy) { onReturn(c) } }
     item {
         val last = if (state.lastSync == 0L) "Mai collegato" else "Ultima volta alle " + Instant.ofEpochMilli(state.lastSync).atZone(ZoneId.systemDefault()).format(CLOCK)
-        Line(if (state.byPhone) "Allinea con il telefono" else "Aggiorna", state.error ?: last, enabled = !state.busy, onClick = onSync)
+        // Chi era collegato al server di casa passa da qui al telefono.
+        if (state.byPhone) Line("Allinea con il telefono", state.error ?: last, enabled = !state.busy, onClick = onSync)
+        else Line("Collega il telefono", "Il server di casa non serve più", enabled = !state.busy, onClick = onPhone)
     }
 }
 

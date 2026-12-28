@@ -26,11 +26,10 @@ import java.util.Locale
 
 // ---------- la prima volta ----------
 @Composable
-fun WelcomeScreen(busy: Boolean, error: String?, onPhone: () -> Unit, onCode: () -> Unit, onActivity: () -> Unit) = Page {
+fun WelcomeScreen(busy: Boolean, error: String?, onPhone: () -> Unit, onActivity: () -> Unit) = Page {
     item { Title("Germoglio") }
-    item { Note(if (busy) "Un attimo..." else error ?: "Da dove arrivano i tuoi Germogli?", warn = error != null && !busy) }
-    item { Line("Dal telefono", "L'app Germoglio, già aperta una volta", enabled = !busy, onClick = onPhone) }
-    item { Line("Dal server di casa", "Con il codice", enabled = !busy, onClick = onCode) }
+    item { Note(if (busy) "Un attimo..." else error ?: "I tuoi Germogli arrivano dal telefono", warn = error != null && !busy) }
+    item { Line("Collega il telefono", "Apri prima Germoglio lì, una volta", enabled = !busy, onClick = onPhone) }
     item { Note("Senza collegare niente:") }
     item { Line("Attività", null, onClick = onActivity) }
 }
