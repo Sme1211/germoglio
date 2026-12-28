@@ -22,18 +22,22 @@ const QUADRI = {
   'orologio.jpg': [1600, 440, fila([['insieme.png', 'Con te'], ['scegli.png', 'Chi portare'], ['giochi.png', 'I giochi'], ['gioco-rugiada.png', 'Rugiada']].map(([f, t]) => [tondo(f), t]), 'style="padding:34px 60px;gap:56px"')],
   'giochi-1.jpg': [1600, 912, fila([['aquilone', 'Aquilone'], ['carriola', 'Carriola'], ['lumache', 'Gara di lumache'], ['memoria', 'Campanelle']].map(([f, t]) => [scatto(`telefono-${f}.jpg`), t]))],
   'giochi-2.jpg': [1600, 912, fila([['zen', 'Giardino zen'], ['mandala', 'Mandala'], ['lucciole', 'Lucciole'], ['fiume', 'Foglie sul fiume']].map(([f, t]) => [scatto(`telefono-${f}.jpg`), t]))],
+  'giochi-3.jpg': [1600, 912, fila([['pesca', 'Pesca allo stagno'], ['minigolf', 'Minigolf'], ['nascondino', 'Nascondino']].map(([f, t]) => [scatto(`telefono-${f}.jpg`), t]), 'style="padding:26px 220px"')],
+  'vivaio.jpg': [1600, 912, fila([['richiesta-due', 'Le richieste'], ['vassoio', 'Sei semi controluce'], ['grazie', 'Un vicino contento'], ['classifica', 'Il torneo']].map(([f, t]) => [scatto(`vivaio-${f}.jpg`), t]))],
 };
+// Con dei nomi in coda si rifanno solo quelle immagini: npx electron prova/vetrina-composta.mjs giochi-3.jpg
+const solo = process.argv.filter((a) => a in QUADRI);
 app.commandLine.appendSwitch('force-device-scale-factor', '1');
 app.on('window-all-closed', () => {}); mkdirSync(out, { recursive: true });
 // Electron parte solo quando questo file è finito: qui non si può aspettare fuori da una funzione.
 app.whenReady().then(async () => {
 const dir = mkdtempSync(join(tmpdir(), 'vetrina-'));
-for (const [nome, [w, h, corpo]] of Object.entries(QUADRI)) {
+for (const [nome, [w, h, corpo]] of Object.entries(QUADRI)) { if (solo.length && !solo.includes(nome)) continue;
   const f = join(dir, 'pagina.html'); writeFileSync(f, `<!doctype html><meta charset="utf-8"><style>${CSS}</style>${corpo}`);
   const b = new BrowserWindow({ width: w, height: h, show: false, frame: false, useContentSize: true, enableLargerThanScreen: true }); b.setContentSize(w, h); await b.loadFile(f); await new Promise((r) => setTimeout(r, 900));
   const i = await b.webContents.capturePage(); writeFileSync(join(out, nome), i.toJPEG(86)); console.log(nome, JSON.stringify(i.getSize()), await b.webContents.executeJavaScript('document.documentElement.scrollHeight')); b.destroy();
 }
-for (const s of ['primavera', 'estate', 'autunno', 'inverno']) copyFileSync(join(foto, `vetrina-${s}.jpg`), join(out, `${s}.jpg`));
-copyFileSync(join(foto, 'vetrina-natale.jpg'), join(out, 'giardino.jpg'));
+if (!solo.length) for (const s of ['primavera', 'estate', 'autunno', 'inverno']) copyFileSync(join(foto, `vetrina-${s}.jpg`), join(out, `${s}.jpg`));
+if (!solo.length) copyFileSync(join(foto, 'vetrina-natale.jpg'), join(out, 'giardino.jpg'));
 rmSync(dir, { recursive: true, force: true }); app.exit();
 }).catch((e) => { console.error(e); app.exit(1); });
