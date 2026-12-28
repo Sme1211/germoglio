@@ -314,3 +314,15 @@ test('nell\'app ogni cosa vale per il giorno in cui succede, non per quello del 
   assert.deepEqual(Object.values(h.get(id).days).map((d) => [d.games, d.acqua]), [[0, 0], [1, 1], [1, 1], [1, 1]]);
   const ore = () => Object.values(h.get(id).days).reduce((s, d) => s + d.gardenHours, 0), prima = ore(); act({ k: 'luogo', id, dove: 'con-me' }); assert.equal(ore(), prima, 'portarlo con sé non cancella le ore di prima');
 });
+
+test('trasloco: il giardino resta su un dispositivo solo, e nessuno si perde', () => {
+  const h = new House({ version: 2, devices: { io: { id: 'io', name: 'Telefono', kind: 'telefono', player: 'p', days: {}, lastAction: 9 }, altro: { id: 'altro', name: 'PC', kind: 'pc', player: 'p', days: {} } }, players: { p: { id: 'p', nick: 'Anna' } }, people: {}, creatures: {}, lastTick: Date.now() });
+  const d = h.state.devices, polso = h.wrist?.(d.io) ?? (d.polso = { id: 'polso', name: 'Orologio', kind: 'orologio', player: 'p', di: 'io', days: {} });
+  const [a, b, c] = ['A', 'B', 'C'].map((name) => h.plant({ name })); h.move(a.id, 'con-me', d.io); h.move(b.id, 'con-me', d.altro); h.move(c.id, 'con-me', polso);
+  for (let i = 0; i < 2; i++) {
+    h.soloQui('io');
+    assert.deepEqual(Object.keys(h.state.devices).sort(), ['io', polso.id].sort()); assert.equal(d.io.lastAction, undefined);
+    assert.deepEqual([a, b, c].map((x) => h.get(x.id).place), ['io', 'giardino', polso.id]); assert.equal(h.snapshot().creatures.length, 3);
+  }
+  assert.throws(() => h.soloQui('nessuno'), /sconosciuto/);
+});

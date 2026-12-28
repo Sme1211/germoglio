@@ -30,7 +30,7 @@ const vecchia = join(base, 'vecchia', 'giardino'); mkdirSync(vecchia, { recursiv
 for (const [f, d] of Object.entries({ giardino: { mia: 'io', io: null, noti: [], revisione: null, allineato: 0, meteo: null, stato: garden.state }, visto: 9999 })) writeFileSync(join(vecchia, `${f}.json`), JSON.stringify(d));
 try {
   step('app piena: si scrive l\'indirizzo di casa e si salva la copia');
-  await app('vecchia', 9351, async ({ js, click, has, until }) => { await click('#apri-abbina'); await until("Boolean(document.querySelector('#indirizzo'))", 'il profilo'); await js("(document.querySelector('#indirizzo').value = 'http://192.168.1.20', document.querySelector('[data-app=indirizzo]').click())"); await has('Indirizzo salvato'); await click('[data-app=salva]'); await has('Copia salvata'); });
+  await app('vecchia', 9351, async ({ js, click, has, until }) => { await js("Nativo.cambiaIndirizzo('http://127.0.0.1:9')"); await click('#apri-abbina'); await until("Boolean(document.querySelector('#indirizzo'))", 'il profilo'); await js("(document.querySelector('#indirizzo').value = 'http://192.168.1.20', document.querySelector('[data-app=indirizzo]').click())"); await has('Indirizzo salvato'); await click('[data-app=salva]'); await has('Copia salvata'); });
   const testo = readFileSync(file, 'utf8'); assert.ok(existsSync(file) && !/segret|AIza|token/i.test(testo), 'nella copia non ci sono chiavi');
   step('app appena installata: "Riapri una copia" alla prima schermata');
   await app('nuova', 9352, async ({ js, click, has, until }) => {

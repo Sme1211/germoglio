@@ -133,7 +133,7 @@ try {
 
   step('entra nel giardino di casa');
   await startHome();
-  await click('#apri-abbina'); await fill('#indirizzo', `http://127.0.0.1:${port}`); await click('[data-app=indirizzo]'); await js("(document.querySelector('#profilo details').open = true)"); await wait(400); await shot('3-profilo');
+  await js("Nativo.cambiaIndirizzo('http://127.0.0.1:9')"); await click('#apri-abbina'); await fill('#indirizzo', `http://127.0.0.1:${port}`); await click('[data-app=indirizzo]'); await js("(document.querySelector('#profilo details').open = true)"); await wait(400); await shot('3-profilo');
   await click('[data-entra]'); await click('[data-modo=nuovo]');
   for (const [q, v] of [['#codice', await home.newCode()], ['#nickname', 'Prova'], ['#password', 'semi-di-zucca'], ['#ripeti', 'semi-di-zucca']]) await fill(q, v);
   await click('#conferma-abbina');

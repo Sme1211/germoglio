@@ -1,7 +1,8 @@
 // La casa in tasca: nell'app questo file prende il posto di web/casa.js. Il giardino vive qui dentro con le
 // stesse regole del server (comune/house.js), quindi si gioca ovunque. Ogni azione resta in una coda numerata:
 // appena il server di casa risponde, la coda parte, il server la rivive con le ore giuste e rimanda il giardino vero.
-// Il server però è facoltativo: senza, il giardino vive tutto qui e gli scambi funzionano lo stesso (vedi app/scambi.js).
+// Dalla 1.2.0 il server non serve più: il giardino vive tutto qui. Chi era collegato lo porta sul dispositivo con trasloca(),
+// e il codice del ritorno a casa resta solo per l'ultimo allineamento.
 // "Nativo" è il ponte con la parte Android (vedi Bridge.kt) o con l'app per PC (germoglio/pc); non dà mai il token alla pagina.
 import { House, GardenError, randomHex } from '/comune/house.js';
 import { makeEnvelope, openEnvelope } from '/comune/busta.js';
@@ -33,6 +34,10 @@ const firstTime = !saved;
 saved ??= guest();
 if (saved.nascita) delete saved.nascita.a; // fino alla 0.13 si chiedeva anche l'anno
 let house = open(saved.stato);
+// La prima volta con questa versione si richiede il giardino intero: serve a capire se il server conosce le cose nuove.
+if (N.abbinato() && saved.vecchio === undefined) saved.revisione = null;
+/** Quello che un server più vecchio non sa rivivere: finché si è collegati a lui non si comincia, altrimenti andrebbe perso. */
+const NUOVE = new Set(['parti', 'torna', 'zaino', 'premio']);
 function open(state) { const h = new House(state); h.weather = cielo(); return h; }
 /** Il tempo vero, se si è scelto un posto: le previsioni valgono anche senza rete. Altrimenti il giardino ha il suo, di stagione. */
 function cielo() { const w = previsto(leggiTempo(read('meteo')), Date.now()); return w && { ...w, at: Date.now() }; }
@@ -71,6 +76,7 @@ const ACTIONS = [
 ];
 function act(action, at = Date.now()) {
   const by = device().player;
+  if (saved.vecchio && N.abbinato() && NUOVE.has(action.k)) throw new Error('Prima porta il giardino su questo dispositivo: lo fai dal Profilo');
   const a = { ...action, at };
   // Una partita fatta sull'orologio può arrivare ore dopo: vale per quando è stata fatta.
   if (at < Date.now() - 60_000) house.past = Math.max(at, Date.now() - 30 * 86_400_000);
@@ -87,6 +93,8 @@ function push(a) {
   const last = queue.azioni.at(-1);
   if (a.k === 'passi' && last?.k === 'passi' && Boolean(a.polso) === Boolean(last.polso)) queue.azioni.pop();
   queue.azioni.push({ ...a, n: ++queue.n });
+  // Senza server la coda non parte mai: non deve crescere per sempre.
+  if (!N.abbinato() && queue.azioni.length > 1000) queue.azioni.splice(0, queue.azioni.length - 1000);
   save();
   emit();
   later(400);
@@ -132,7 +140,7 @@ async function sync() {
     queue.n = Math.max(queue.n, r.ricevute);
     Object.assign(saved, { io: r.io, mia: r.io.id, revisione: r.revisione, allineato: Date.now() });
     if (r.copia) {
-      saved.noti = Object.keys(r.copia.collection);
+      saved.noti = Object.keys(r.copia.collection); saved.vecchio = !r.copia.viaggi;
       house = open(r.copia);
       house.replay(device(), queue.azioni); // quello fatto mentre il server rispondeva
     }
@@ -149,6 +157,46 @@ async function sync() {
     // Appena si perde la casa si riprova subito: potrebbe esserci la strada da fuori.
     later(more ? 50 : vicino && !near ? 1500 : near && !lontano() ? NEAR_EVERY : FAR_EVERY);
   }
+}
+
+// ---------- il trasloco: dal server di casa a questo dispositivo ----------
+/**
+ * Un ultimo allineamento, se il server risponde; poi il giardino resta qui. Il telefono ne ha già una copia intera,
+ * quindi riesce anche a server spento. Sul server non si cancella niente.
+ */
+async function trasloca() {
+  for (let i = 0; i < 100 && busy; i++) await new Promise((r) => setTimeout(r, 100));
+  near = false; if (saved.allineato) await sync();
+  // Una spedizione lunga parte a pezzi: si aspetta l'ultima, finché il server risponde.
+  for (let i = 0; i < 30 && near && queue.azioni.length; i++) await sync();
+  if (!saved.allineato) throw new Error('Il giardino di casa non è mai arrivato qui: avvicinati al server e riprova');
+  const allineato = near; clearTimeout(timer);
+  N.esci(); // da qui non si torna indietro: se l'app si chiude adesso, finisciTrasloco completa alla riapertura
+  finisciTrasloco();
+  ui?.loadMe(); emit(); voci?.presto(true);
+  return allineato;
+}
+function finisciTrasloco() {
+  house.soloQui(saved.mia); near = false;
+  Object.assign(saved, { io: null, revisione: null, allineato: 0, trasloco: Date.now() }); queue.azioni = [];
+  save();
+}
+const DOMANI = 20 * 3600_000;
+/** Chi è ancora collegato al server lo scopre da qui, una volta al giorno. Dal profilo si può fare quando si vuole. */
+async function proponiTrasloco(chiesto = false) {
+  if (!N.abbinato() || (!chiesto && (!saved.allineato || Date.now() - (saved.proposto ?? 0) < DOMANI))) return;
+  while (!chiesto && document.querySelector('dialog[open]')) await new Promise((r) => setTimeout(r, 1000));
+  saved.proposto = Date.now(); save();
+  const nomi = house.list().map((c) => c.name), quanti = !nomi.length ? 'Il giardino' : nomi.length > 4 ? `${nomi.slice(0, 4).join(', ')} e gli altri` : nomi.join(', ').replace(/, ([^,]*)$/, ' e $1');
+  const dove = { telefono: 'questo telefono', tablet: 'questo tablet', pc: 'questo PC' }[kind];
+  const [scelta] = await question(`<h2>Il giardino si trasferisce qui</h2><p>Germoglio non usa più il server di casa. ${esc(quanti)}: tutto resta su ${dove}, con ricordi, Erbario e rugiada.</p><p>Fallo su un dispositivo solo, quello con cui giochi di più. Sul server non si cancella niente.</p><div class="riga"><button class="si" data-scelta="si">Porta tutto qui</button><button data-scelta="no">Più tardi</button></div>`);
+  if (scelta !== 'si') return;
+  ui.notice('Trasloco in corso');
+  try {
+    const allineato = await trasloca(), n = house.list().length; ui.closeAll();
+    const [copia] = await question(`<h2>Trasloco finito</h2><p>${n === 1 ? 'Un Germoglio vive' : `${n} Germogli vivono`} su ${dove}: ${esc(house.list().map((c) => c.name).join(', '))}.${allineato ? '' : ' Il server non rispondeva: qui c\'è tutto quello che questo dispositivo sapeva.'}</p><p>Adesso conviene salvare una copia di sicurezza.</p><div class="riga"><button class="si" data-scelta="copia">Salva una copia</button><button data-scelta="no">Dopo</button></div>`);
+    if (copia === 'copia') await saveCopy();
+  } catch (e) { ui.notice(e.message, true); }
 }
 
 // ---------- versioni nuove ----------
@@ -197,8 +245,9 @@ async function install(button) {
 // ---------- pagine dell'app ----------
 const time = (ms) => new Date(ms).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const nick = () => house.state.players[device().player]?.nick ?? null;
-/** Il collegamento con il server di casa: facoltativo, quindi in fondo e chiuso finché non serve. */
+/** Il collegamento con il server di casa: resta solo per chi ne aveva già scritto l'indirizzo e non ha ancora traslocato. */
 function homeSection() {
+  if (!N.indirizzo() || saved.trasloco) return '';
   return `<details><summary>Giardino di casa (facoltativo)</summary><p>Serve solo a chi ha un server Germoglio in casa: tiene lo stesso giardino su tutti gli schermi. Il gioco funziona anche senza.</p>
     <label for="indirizzo">Indirizzo del server</label><div class="riga unita"><input id="indirizzo" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="http://192.168.1.20" value="${esc(N.indirizzo())}"><button data-app="indirizzo">Salva</button></div>
     <div class="riga"><button data-entra>Collega questo dispositivo</button></div></details>`;
@@ -211,7 +260,8 @@ function ownSection() {
 function section() {
   const s = JSON.parse(N.passi()), v = JSON.parse(N.versione()), n = queue.azioni.filter((a) => a.k !== 'passi').length;
   return `${N.abbinato() ? `<h3>Casa</h3><p>${near ? `Sei collegato al giardino di casa${lontano() ? ', da fuori' : ''}.` : 'Adesso giochi fuori casa: al ritorno si allinea tutto da solo.'}${saved.allineato ? ` Ultimo allineamento: ${time(saved.allineato)}.` : ''}${n ? ` Da raccontare: ${n}.` : ''}</p>
-    <label for="indirizzo">Indirizzo del server</label><div class="riga unita"><input id="indirizzo" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="http://192.168.1.20" value="${esc(N.indirizzo())}"><button data-app="indirizzo">Salva</button></div>` : ownSection()}
+    <label for="indirizzo">Indirizzo del server</label><div class="riga unita"><input id="indirizzo" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="http://192.168.1.20" value="${esc(N.indirizzo())}"><button data-app="indirizzo">Salva</button></div>
+    <p>Il server di casa non serve più: il giardino può vivere tutto qui.</p><button class="si" data-app="trasloca">Porta il giardino qui</button>` : ownSection()}
     <h3>Passi</h3><p>${!s.sensore ? 'Questo dispositivo non ha il contapassi.' : s.permesso ? `Oggi ${(device().days[today()]?.steps ?? 0).toLocaleString('it-IT')} passi contati da qui. Fanno crescere il Germoglio che porti con te.` : 'Con il permesso, i passi fatti con il telefono in tasca fanno crescere il Germoglio che porti con te.'}</p>${s.sensore && !s.permesso ? '<button data-app="passi">Conta i miei passi</button>' : ''}
     <h3>Versione</h3><p>App ${esc(v.nome)}, giardino ${v.gioco}.${fresh() ? ` È uscita la ${esc(fresh().nome)}.` : ''}</p><div class="riga">${v.aggiornamenti ? `<button data-app="cerca">${fresh() ? 'Vedi la versione nuova' : 'Cerca una versione nuova'}</button>` : ''}`;
 }
@@ -226,6 +276,7 @@ function touch(b) {
   if (what === 'pagina') N.paginaApp();
   if (what === 'passi') N.chiediPassi();
   if (what === 'nome') try { callMe(document.getElementById('mio-nome').value); ui.notice(`Ciao ${nick()}`); } catch (e) { ui.notice(e.message); }
+  if (what === 'trasloca') proponiTrasloco(true);
   if (what === 'salva') saveCopy();
   if (what === 'apri') openCopy();
   if (what === 'indirizzo') { ui.notice(N.cambiaIndirizzo(document.getElementById('indirizzo').value.trim()) ? 'Indirizzo salvato' : 'Serve un indirizzo di casa, per esempio http://192.168.1.20'); later(100); }
@@ -309,8 +360,10 @@ const voci = N.richiami ? chiamate({
 /** Le domande dell'orologio (vedi app/polso.js). Le partite già contate si riconoscono dal numero. */
 const wrist = polso({
   casa: () => ({ house, mia: saved.mia, conto: (saved.polso ??= { n: 0 }), nuovo: pocket && firstTime }),
-  fai: (a, at) => act({ ...a, ...(a.k === 'seme' && { id: randomHex(5), seme: randomHex(6) }), polso: true }, at), salva: save, avvisi: voci, server: () => N.indirizzo(),
+  fai: (a, at) => act({ ...a, ...(a.k === 'seme' && { id: randomHex(5), seme: randomHex(6) }), polso: true }, at), salva: save, avvisi: voci, server: () => (saved.trasloco ? '' : N.indirizzo()),
 });
+
+if (!N.abbinato() && saved.io && saved.allineato) finisciTrasloco(); // chiusa a metà del trasloco
 
 export const casa = {
   portatile: true,
@@ -374,6 +427,7 @@ export const casa = {
     document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); voci?.presto(true, 0); } else wake(); });
     const novita = () => { if (!firstTime && vista < NOVITA[0].numero) ui.showNews(); }, vista = read('visto') ?? 0;
     if (!N.abbinato() && !nick()) welcome().then(novita); else novita();
+    if (N.abbinato()) setTimeout(proponiTrasloco, 3000);
     write('visto', NOVITA[0].numero);
     wake();
   },

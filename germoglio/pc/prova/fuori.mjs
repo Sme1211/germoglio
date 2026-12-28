@@ -51,7 +51,7 @@ try {
   step('a casa: il dispositivo entra e riceve la strada da fuori');
   await fill('#primo-nome', 'Anna'); await fill('#primo-giorno', '2'); await fill('#primo-mese', '7'); await click('#presentazioni .si'); await until("!document.querySelector('dialog[open] [data-p]')", 'benvenuto finito').catch(() => {});
   await js("(document.querySelectorAll('dialog[open]').forEach((d) => d.close()), true)");
-  await click('#apri-abbina'); await fill('#indirizzo', `http://127.0.0.1:${numero}`); await click('[data-app=indirizzo]'); await js("(document.querySelector('#profilo details').open = true)"); await wait(300);
+  await js("Nativo.cambiaIndirizzo('http://127.0.0.1:9')"); await click('#apri-abbina'); await fill('#indirizzo', `http://127.0.0.1:${numero}`); await click('[data-app=indirizzo]'); await js("(document.querySelector('#profilo details').open = true)"); await wait(300);
   await click('[data-entra]'); await click('[data-modo=nuovo]');
   for (const [q, v] of [['#codice', await home.newCode()], ['#nickname', 'Prova'], ['#password', 'semi-di-zucca'], ['#ripeti', 'semi-di-zucca']]) await fill(q, v);
   await click('#conferma-abbina'); await until("document.querySelector('#apri-abbina').textContent === 'Prova'", 'profilo creato');

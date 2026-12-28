@@ -496,6 +496,18 @@ export class House {
     return skipped;
   }
   /**
+   * Il trasloco dal server di casa: il giardino resta tutto su questo dispositivo. Chi era in giro con un altro schermo
+   * torna nel prato, chi è in viaggio continua, l'orologio di questo telefono resta al polso. Ripeterlo non cambia niente.
+   */
+  soloQui(id) {
+    const { devices } = this.state;
+    if (!devices[id]) throw new GardenError('Dispositivo sconosciuto');
+    const miei = (d) => d.id === id || d.di === id;
+    for (const c of this.list()) if (c.place !== GARDEN && c.place !== V.VIAGGIO && !(devices[c.place] && miei(devices[c.place]))) this.goHome(c);
+    this.state.devices = Object.fromEntries(Object.entries(devices).filter(([, d]) => miei(d)));
+    delete devices[id].lastAction;
+  }
+  /**
    * L'orologio che parla solo con il telefono: sta sul polso della stessa persona, ma ha i suoi passi e il suo
    * compagno. Il telefono manda le sue azioni con "polso", e il server le rivive allo stesso modo.
    */
