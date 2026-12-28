@@ -23,6 +23,8 @@ import { apriStampa, setupStampa } from '/statuina.js';
 import { coperto, setupFinestra } from '/finestra.js';
 import { attivo as sistemando, comincia, finisci, setupDisponi } from '/disponi.js';
 import { setupLuoghi, apriLuogo, aggiornaLuogo, arreda, barre, doveVa, macchie } from '/luoghi.js';
+import { ospiteNelPrato, postoOspite, setupOspiti } from '/ospiti.js';
+import { aggiornaGuardaroba, apriGuardaroba, setupGuardaroba } from '/guardaroba.js';
 import { aggiornaViaggi, apriViaggi, desiderioDi, dovViaggia, portaDesiderio, setupViaggi } from '/viaggi.js';
 
 const $ = (id) => document.getElementById(id);
@@ -122,7 +124,7 @@ function speak(v, text, ms = 3800) {
 }
 /** Dove andare a passeggio: tra qualche posto a caso, quello più lontano dagli altri e non dietro un oggetto. Così nessuno copre nessuno. */
 function libero(v, giro) {
-  const altri = [...alive.values()].filter((w) => w !== v), spazio = ([x, y]) => Math.min(9, ...altri.map((w) => Math.hypot((x - w.x) * largo() / lato(), (y - w.y) * 1.1)));
+  const altri = [...alive.values(), postoOspite()].filter((w) => w && w !== v), spazio = ([x, y]) => Math.min(9, ...altri.map((w) => Math.hypot((x - w.x) * largo() / lato(), (y - w.y) * 1.1)));
   const dietro = ([x, y]) => { const s = lato() * (0.62 + y * 0.38); return coperto(x * Math.max(0, largo() - s) + s * 0.2, piede(y) - s * 0.8, s * 0.6, s * 0.75, Math.round(y * 100)); };
   return Array.from({ length: 9 }, () => { const p = [Math.max(0, Math.min(1, v.casa + (Math.random() - 0.5) * giro)), Math.random()]; return [spazio(p) - 4 * dietro(p), p]; }).sort((a, b) => b[0] - a[0])[0][1];
 }
@@ -178,7 +180,7 @@ function render() {
   });
   // All'apertura si guarda chi è con te, altrimenti il primo.
   if (!aperto && alive.size) { aperto = true; guarda((alive.get(state.creatures.find((c) => near(c) && c.place.id !== 'giardino')?.id) ?? alive.values().next().value).centro, true); }
-  striscia(); weather(); arreda(); feste(); aggiornaLuogo(); aggiornaViaggi();
+  striscia(); weather(); arreda(); feste(); aggiornaLuogo(); aggiornaViaggi(); ospiteNelPrato(); aggiornaGuardaroba();
   $('vuoto').hidden = state.creatures.length > 0;
   $('vuoto').textContent = casa.portatile || casa.abbinato() ? 'Il giardino aspetta il suo primo seme.' : 'Entra con il tuo profilo per vedere il giardino.';
   sheet();
@@ -207,7 +209,7 @@ function sheet() {
     ${c.stage < 3 ? `<div class="barra" role="img" aria-label="Crescita ${Math.round(c.progress * 100)} per cento"><i style="width:${c.progress * 100}%"></i></div><p class="nota">${esc(c.hint)}. Prossima fase: ${STAGES[c.stage + 1]}.</p>` : ''}
     ${away || !c.bisogni ? '' : barre(c)}
     ${voglia ? `<button class="voglia" data-fai="voglia"><span>${esc(voglia.testo)}${voglia.n > 1 ? `, ${voglia.fatti} di ${voglia.n}` : ''}</span><span>${voglia.dai} gocce</span></button>` : ''}
-    <div class="riga"><button class="si" data-fai="acqua" ${away ? 'disabled' : ''}>Annaffia</button><button class="si" data-fai="carezza" ${away ? 'disabled' : ''}>Accarezza</button><button class="si" data-fai="gioca" ${away ? 'disabled' : ''}>Gioca</button>${casa.portatile ? `<button data-fai="${mine ? 'casa' : 'conme'}" ${away ? 'disabled' : ''}>${mine ? 'Rimanda nel giardino' : 'Trasferisci qui'}</button><button data-fai="dona" ${away ? 'disabled' : ''}>Dona o scambia</button>` : ''}<button data-fai="nome">Cambia nome</button><button data-fai="info">Info</button><button data-fai="libro">Erbario</button></div>`;
+    <div class="riga"><button class="si" data-fai="acqua" ${away ? 'disabled' : ''}>Annaffia</button><button class="si" data-fai="carezza" ${away ? 'disabled' : ''}>Accarezza</button><button class="si" data-fai="gioca" ${away ? 'disabled' : ''}>Gioca</button>${casa.portatile ? `<button data-fai="${mine ? 'casa' : 'conme'}" ${away ? 'disabled' : ''}>${mine ? 'Rimanda nel giardino' : 'Trasferisci qui'}</button><button data-fai="dona" ${away ? 'disabled' : ''}>Dona o scambia</button>` : ''}<button data-fai="vesti" ${away ? 'disabled' : ''}>Vesti</button><button data-fai="nome">Cambia nome</button><button data-fai="info">Info</button><button data-fai="libro">Erbario</button></div>`;
   if (focus) box.querySelector(`[data-fai="${focus}"]`)?.focus();
 }
 $('scheda').onclick = async (e) => {
@@ -221,6 +223,7 @@ $('scheda').onclick = async (e) => {
   if (what === 'libro') return openBook(c.id);
   if (what === 'info') return openBook(c.id, 'info');
   if (what === 'nome') return rename(c);
+  if (what === 'vesti') return apriGuardaroba(c.id);
   if (what === 'dona') return openExchanges(c.id);
   if (what === 'gioca') return canPlay(c) || !ready() ? openGames(c.id) : transfers(c.name);
   if (!ready()) return enterDialog();
@@ -588,9 +591,11 @@ setupMondo({ tempo: adesso, misure: () => { tutti(); weather(); }, mosso: () => 
 setTimeout(() => document.body.classList.add('pronta'), 500);
 setupExchanges({ state: () => state, art, notice, badge: (n) => { $('apri-trasferimenti').dataset.attese = n || ''; } });
 setupGames({ state: () => state, canPlay, transfers: () => transfers(), ready, enter: () => enterDialog(), api, awake: (si) => casa.sveglio?.(si) });
-setupFinestra(() => [...alive.values()].map((v) => v.el));
+setupFinestra(() => [...document.querySelectorAll('#prato > button')]);
 setupDisponi({ state: () => state, api, notice, ridisegna: (si) => arreda(si), libera: () => select(null) });
-setupLuoghi({ disponi: () => comincia(), state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, pianta: (chiave) => seedDialog(null, chiave), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)) });
+setupLuoghi({ vesti: () => apriGuardaroba(), disponi: () => comincia(), state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, pianta: (chiave) => seedDialog(null, chiave), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)) });
+setupOspiti({ state: () => state, api, ready, enter: () => enterDialog(), notice });
+setupGuardaroba({ state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, dove });
 setupViaggi({ state: () => state, near, art, api, ready, enter: () => enterDialog(), notice, dove, badge: (n) => { $('apri-viaggi').dataset.attese = n || ''; }, luogo: (id, dove) => apriLuogo(id, dove), gioca: (c) => (canPlay(c) ? openGames(c.id) : transfers(c.name)), scegli: (id) => select(id) });
 setupStampa({ notice });
 setupFeste({ state: () => state, api, ready, pianta: (chiave) => seedDialog(null, chiave), libero: () => !document.querySelector('dialog[open]'), nascita: () => casa.nascita(), nome: () => me?.player?.nick ?? me?.nick ?? '', notice });

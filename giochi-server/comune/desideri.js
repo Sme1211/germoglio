@@ -6,6 +6,8 @@ import { COLLECTION_SIZE } from './collection.js';
 import { GardenError } from './errori.js';
 import { GAMES } from './games.js';
 import { FORMS } from './growth.js';
+import { ABITI } from './guardaroba.js';
+import { OSPITI } from './ospiti.js';
 import { hash64, Rng } from './rng.js';
 import { METE, RICORDI, mancano, quanti } from './viaggi.js';
 
@@ -99,6 +101,8 @@ export const TRAGUARDI = {
   famiglia: { nome: 'Aria di famiglia', testo: (n) => `Fai nascere ${n === 1 ? 'un figlio' : `${n} figli`} da due genitori`, livelli: [1, 4, 12, 30], conta: (s) => tutti(s).filter((c) => c.parents.length === 2 && !c.origin).length },
   record: { nome: 'Sala giochi', testo: (n) => `Segna un record in ${n} giochi diversi`, livelli: [3, 10, 20, GAMES.length], conta: (s) => GAMES.filter((g) => s.records[g.key]).length },
   arredi: { nome: 'Cliente affezionato', testo: (n) => `Compra ${n === 1 ? 'un oggetto' : `${n} oggetti`} per il giardino`, livelli: [1, 4, 8, Object.keys(ARREDI).length], conta: (s) => Object.keys(s.cura.arredi).length },
+  ospiti: { nome: 'Porta aperta', testo: (n) => `Conosci ${n === 1 ? 'un ospite' : `${n} ospiti`} del giardino`, livelli: [1, 4, 8, Object.keys(OSPITI).length], conta: (s) => Object.keys(s.ospiti.visti).length },
+  guardaroba: { nome: 'Che eleganza', testo: (n) => `Metti ${n} accessori nel guardaroba`, livelli: [2, 8, 16, Object.keys(ABITI).length], conta: (s) => Object.keys(s.guardaroba.miei).length },
   passi: { nome: 'Strada insieme', testo: (n) => `Cammina ${n.toLocaleString('it-IT')} passi con i tuoi Germogli`, livelli: [10_000, 100_000, 500_000, 2_000_000], conta: (s) => Math.floor(tutti(s).reduce((t, c) => t + Object.values(c.days).reduce((q, d) => q + (d.steps ?? 0), 0), 0)) },
   amici: { nome: 'Buon vicinato', testo: (n) => `Dona o ricevi ${n === 1 ? 'un Germoglio' : `${n} Germogli`}`, livelli: [1, 3, 10, 25], conta: (s) => Object.values(s.trades).length },
 };

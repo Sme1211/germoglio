@@ -1,6 +1,7 @@
 // Viaggi, desideri, traguardi e ricordi: una finestra sola con quattro voci in basso, come i luoghi della cura.
 // Le regole stanno in comune/viaggi.js e comune/desideri.js; qui ci sono la mappa, i pannelli e i gesti.
 import { CIBI, POCO } from '/comune/cura.js';
+import { OSPITI } from '/comune/ospiti.js';
 import { METE, RICORDI, controlla, durata, gradito, merendaDi } from '/comune/viaggi.js';
 import { momento } from '/comune/sole.js';
 import { precipita } from '/meteo.js';
@@ -11,10 +12,14 @@ import { semeArt, semeDa } from '/feste.js';
 import { manca } from '/luoghi.js';
 import { GOCCIA, SEMI, VERDURE } from '/luoghi-disegni.js';
 import { COPPA, RICORDO, SEGNO, ZAINO } from '/viaggi-disegni.js';
+import { ABITI } from '/comune/guardaroba.js';
+import { abitoSolo } from '/comune/abiti.js';
+import { ospiteQui, quaderno, saluta, scena, vaiDaOspite } from '/ospiti.js';
+import { ZAMPE } from '/ospiti-disegni.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const VOCI = { viaggi: 'Viaggi', desideri: 'Desideri', traguardi: 'Traguardi', ricordi: 'Ricordi' };
+const VOCI = { viaggi: 'Viaggi', desideri: 'Desideri', ospiti: 'Ospiti', traguardi: 'Traguardi', ricordi: 'Ricordi' };
 /** Dove stanno i posti sulla mappa, in percentuale della scena. */
 const POSTI = { prato: [24, 72], bosco: [70, 56], lago: [27, 38], vetta: [73, 16] };
 const SENTIERO = 'M10 104C18 90 28 84 24 72S52 64 70 56S62 42 27 38S50 22 73 16';
@@ -24,6 +29,7 @@ const giorno = (t) => new Date(t).toLocaleDateString('it-IT', { day: 'numeric', 
 const ilGiorno = (t) => `${[8, 11].includes(new Date(t).getDate()) ? 'l\'' : 'il '}${giorno(t)}`;
 const gocce = (n) => `<span class="gocce">${n}${GOCCIA}</span>`;
 
+let chiacchiere = 0;
 let ui = null, voce = 'viaggi', meta = null, chi = null, merenda = null, aperto = null, guardato = null, fatto = {}, occupato = false;
 const v = () => ui.state().viaggi, d = () => ui.state().desideri;
 const tutti = () => ui.state().creatures;
@@ -62,16 +68,16 @@ function metti(id, html) {
 function disegna() {
   if (!$('viaggi').open) return;
   const stato = ui.state(), rugiada = stato.cura?.rugiada ?? 0;
-  $('viaggi').dataset.voce = aperto ? 'zaino' : voce;
+  $('viaggi').dataset.voce = aperto ? 'zaino' : voce === 'ospiti' && !ospiteQui() ? 'quaderno' : voce;
   metti('viaggi-alto', `<button data-v="chiudi">Giardino</button><h2>${aperto ? 'Lo zaino' : VOCI[voce]}</h2><b class="rugiada" aria-label="Rugiada: ${rugiada} gocce">${GOCCIA}${rugiada.toLocaleString('it-IT')}</b>`);
   const vecchio = !stato.viaggi || !stato.desideri;
-  metti('viaggi-mappa', vecchio ? '' : aperto ? tornato() : voce === 'viaggi' ? mappa() : voce === 'desideri' ? riuniti() : '');
+  metti('viaggi-mappa', vecchio ? '' : aperto ? tornato() : voce === 'viaggi' ? mappa() : voce === 'desideri' ? riuniti() : voce === 'ospiti' ? scena() : '');
   metti('viaggi-piano', vecchio ? '<p class="nota">Il server di casa è di una versione più vecchia: aggiornalo per viaggi, desideri e traguardi.</p>' : aperto ? pianoZaino() : PIANI[voce]());
   const conta = vecchio ? {} : { viaggi: v().zaini.length, desideri: 0, traguardi: d().traguardi.filter((t) => t.pronto).length };
   metti('viaggi-voci', Object.entries(VOCI).map(([k, nome]) => `<button data-voce="${k}" ${k === voce && !aperto ? 'aria-current="page"' : ''} data-attese="${conta[k] || ''}">${accesa(DISEGNO[k])}<span>${nome}</span></button>`).join(''));
   panorama();
 }
-const DISEGNO = { viaggi: ZAINO, desideri: RICORDO.soffione, traguardi: COPPA, ricordi: RICORDO.conchiglia };
+const DISEGNO = { viaggi: ZAINO, desideri: RICORDO.soffione, ospiti: ZAMPE, traguardi: COPPA, ricordi: RICORDO.conchiglia };
 function panorama() {
   const box = $('viaggi-fondo').querySelector('.veduta'); if (!box || !$('viaggi').open || !$('viaggi-scena').clientHeight) return;
   const w = ui.state().weather, luce = momento(Date.now(), ui.dove());
@@ -118,6 +124,7 @@ const PIANI = {
     return `${l.map((x) => { const c = trova(x.id); return c ? `<div class="desiderio${x.fatto ? ' fatto' : ''}">${ui.art(c, { wear: null })}<p><b>${esc(c.name)}</b><br>${esc(x.testo)}${x.n > 1 && !x.fatto ? `, ${x.fatti} di ${x.n}` : ''}</p>${x.fatto ? '<strong>Fatto</strong>' : `<button data-vai="${esc(x.id)}">Vai</button>`}${gocce(x.dai)}</div>` : ''; }).join('')}
       ${l.length === 3 ? `<p class="insieme">${fatti === 3 ? `Tutti e tre: ${d().tutti} gocce in più` : `Se li esaudisci tutti e tre, ${d().tutti} gocce in più`}</p>` : ''}<p class="nota">Domani ne arrivano di nuovi. Se salti un giorno non perdi niente.</p>`;
   },
+  ospiti: () => quaderno(),
   traguardi: () => `<div class="griglia larghe">${[...d().traguardi].sort((a, b) => b.pronto - a.pronto || a.finito - b.finito).map((t) => `<div class="traguardo${t.pronto ? ' pronto' : ''}"><b>${t.nome}</b><span class="livelli" role="img" aria-label="Livello ${t.livello} di ${t.livelli}">${Array.from({ length: t.livelli }, (_, i) => `<i${i < t.livello ? ' class="si"' : ''}></i>`).join('')}</span><p>${esc(t.testo)}</p>
       ${t.finito ? '<p class="finito">Completato</p>' : t.pronto ? `<button class="si" data-premio="${t.k}" data-livello="${t.livello + 1}">Ritira ${gocce(t.dai)}</button>` : `<progress max="${t.su}" value="${t.a}" aria-label="${t.nome}"></progress><p class="conta"><span>${t.a.toLocaleString('it-IT')} su ${t.su.toLocaleString('it-IT')}</span>${gocce(t.dai)}</p>`}</div>`).join('')}</div>`,
   ricordi() {
@@ -135,7 +142,7 @@ function corto(c) { return c.place.id === 'viaggio' ? 'È in viaggio' : v().zain
 function pianoZaino() {
   const COSE = {
     ricordo: (y) => [accesa(RICORDO[y.cosa]), RICORDI[y.cosa].nome, y.nuovo ? 'Nuovo sulla mensola' : `Doppione: ${y.n} gocce`], semi: (y) => [accesa(SEMI(y.cosa)), `Semi di ${CIBI[y.cosa].nome.toLowerCase()}`, `${y.n}`],
-    cibo: (y) => [accesa(VERDURE[y.cosa]), CIBI[y.cosa].nome, `${y.n} in dispensa`], rugiada: (y) => [GOCCIA, 'Rugiada', `${y.n} gocce`],
+    abito: (y) => [accesa(abitoSolo(y.cosa)), ABITI[y.cosa].nome, 'Nuovo nel guardaroba'], cibo: (y) => [accesa(VERDURE[y.cosa]), CIBI[y.cosa].nome, `${y.n} in dispensa`], rugiada: (y) => [GOCCIA, 'Rugiada', `${y.n} gocce`],
     germoglio: (y) => { const s = ui.state().serra?.semi.find((x) => x.chiave === y.cosa); return [s ? semeArt(s) : accesa(SEMI('zucca')), 'Un seme di Germoglio', s ? semeDa(s) : 'È nella serra']; },
   };
   return `<h3>${esc(aperto.nome)} racconta</h3><p class="storia">${esc(aperto.storia)}</p><div class="griglia tre trovate">${aperto.cose.map((y, i) => { const [a, b, c] = COSE[y.tipo](y); return `<div class="${y.nuovo || y.tipo === 'germoglio' ? 'nuovo' : ''}" style="--i:${i}">${a}<b>${esc(b)}</b><small>${esc(c)}</small></div>`; }).join('')}</div><button class="si largo" data-v="riponi">Metti tutto a posto</button>`;
@@ -161,6 +168,8 @@ async function tocco(e) {
   else if (x.richiama) { const c = trova(x.richiama); if (b.dataset.sicuro === undefined) { b.dataset.sicuro = ''; b.textContent = 'Sicuro?'; errore(`${c.name} torna subito, ma nello zaino avrà solo un po' di rugiada`); return; } await agisci('/api/viaggi', { fa: 'torna', id: x.richiama }); }
   else if (x.zaino) { const z = v().zaini.find((y) => y.id === x.zaino), r = await agisci('/api/viaggi', { fa: 'zaino', id: x.zaino, sorte: z?.sorte }); if (r) { aperto = { ...r, id: x.zaino }; $('viaggi-piano').scrollTop = 0; nota(523, 659, 784); } }
   else if (x.premio) { const r = await agisci('/api/desideri', { quale: x.premio, livello: Number(x.livello) }); if (r) { nota(587, 740, 880); ui.notice(`${r.dai} gocce di rugiada`); } }
+  else if (x.saluta !== undefined) { const r = await saluta(), q = ospiteQui(); if (!r && q?.salutato) errore(OSPITI[q.k].dice[chiacchiere++ % 3]); }
+  else if (x.guarda !== undefined) { $('viaggi').close(); return vaiDaOspite(); }
   else if (x.vai) return porta(d().oggi.find((y) => y.id === x.vai));
   disegna();
 }
@@ -181,7 +190,7 @@ export const portaDesiderio = (id) => porta(desiderioDi(ui.state(), id));
 export function apriViaggi(dove = '') {
   if (!ui.ready()) return ui.enter();
   const s = ui.state().viaggi;
-  if (dove) voce = dove; else if (s?.zaini.length) voce = 'viaggi';
+  if (dove) voce = dove; else if (s?.zaini.length) voce = 'viaggi'; else if (ospiteQui() && !ospiteQui().salutato) voce = 'ospiti';
   if (s && (!meta || !METE[meta])) meta = [...s.mete].reverse().find((m) => !m.mancano)?.k ?? 'prato';
   if (!$('viaggi').open) { fatto = {}; aperto = null; $('viaggi-fondo').innerHTML = '<div class="veduta"></div><div class="meteo"></div>'; $('viaggi').showModal(); $('viaggi-piano').scrollTop = 0; }
   disegna();
@@ -196,7 +205,7 @@ export function aggiornaViaggi() {
     if (x) ui.notice(`${trova(x.id)?.name ?? ''}: desiderio esaudito, ${x.dai + (tutti3 ? s.desideri.tutti : 0)} gocce`);
   }
   const z = prima && s.viaggi.zaini.find((y) => !prima.zaini.includes(y.sorte)); if (z) ui.notice(`${z.nome} è di nuovo a casa, con lo zaino da aprire`);
-  prima = ora; ui.badge(s.viaggi.zaini.length + s.desideri.traguardi.filter((t) => t.pronto).length); disegna();
+  prima = ora; ui.badge(s.viaggi.zaini.length + s.desideri.traguardi.filter((t) => t.pronto).length + (ospiteQui() && !ospiteQui().salutato ? 1 : 0)); disegna();
 }
 /** hooks: { state, near, art, api, ready, enter, notice, badge(n), dove(), luogo(id, dove), gioca(c), scegli(id) } */
 export function setupViaggi(hooks) {

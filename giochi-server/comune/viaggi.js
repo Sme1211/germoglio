@@ -3,6 +3,7 @@
 // server, anche lontani, trovano le stesse cose, e riaprire il gioco non le cambia.
 import { gustiCibo } from './cura.js';
 import { GardenError } from './errori.js';
+import { abitoDi } from './guardaroba.js';
 import { characterOf } from './genome.js';
 import { natureOf } from './nature.js';
 import { Rng } from './rng.js';
@@ -77,10 +78,10 @@ export const merendaDi = (genome, cibo) => (gustiCibo(genome).piace === cibo ? 2
 
 // ---------- lo zaino ----------
 /**
- * Cosa c'è nello zaino di x: { meta, sorte, merenda, presto }. avuti: i ricordi che il giardino ha già.
+ * Cosa c'è nello zaino di x: { meta, sorte, merenda, presto }. avuti: i ricordi che il giardino ha già; miei: gli accessori.
  * Restituisce { cose: [{ tipo, cosa, n, nuovo }], storia }. Chi è stato richiamato a metà strada porta solo rugiada.
  */
-export function zaino(x, genome, nome, avuti) {
+export function zaino(x, genome, nome, avuti, miei = {}) {
   const m = METE[x.meta], rng = new Rng(`viaggio:${x.sorte}`), carattere = characterOf(genome), felice = gradito(genome, x.meta), cose = [], presi = new Set();
   const pesca = (voci) => { let r = rng.float() * voci.reduce((s, [, p]) => s + p, 0); for (const [k, p] of voci) if ((r -= p) < 0) return k; return voci.at(-1)[0]; };
   const aggiungi = (tipo, cosa, n) => { const c = cose.find((y) => y.tipo === tipo && y.cosa === cosa); if (c) c.n += n; else cose.push({ tipo, ...(cosa && { cosa }), n }); };
@@ -101,6 +102,8 @@ export function zaino(x, genome, nome, avuti) {
       else aggiungi('rugiada', '', 3 + rng.int(4) + m.trova);
     }
     if (rng.chance(m.seme * (carattere === 'saggio' ? 2 : 1))) cose.push({ tipo: 'germoglio', n: 1 });
+    // L'accessorio di quel posto si trova una volta sola. Ha dadi suoi: quello che c'era nello zaino prima non cambia.
+    const abito = abitoDi(x.meta); if (abito && !Object.hasOwn(miei, abito) && new Rng(`abito:${x.sorte}`).chance(0.3)) cose.push({ tipo: 'abito', cosa: abito, n: 1, nuovo: true });
   }
   const bello = cose.filter((y) => y.tipo === 'ricordo').sort((a, b) => RICORDI[b.cosa].rarita - RICORDI[a.cosa].rarita)[0];
   return { cose, storia: racconta({ rng, genome, nome, carattere, meta: x.meta, felice, presto: Boolean(x.presto), merenda: x.merenda, trovato: bello && RICORDI[bello.cosa] }) };

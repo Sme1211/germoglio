@@ -2,6 +2,7 @@
 // "{o}" diventa o oppure a secondo il sesso.
 import { natureOf } from './nature.js';
 import { sexOf } from './genome.js';
+import { postoDi } from './guardaroba.js';
 
 const CHARACTER = {
   timido: ['Ah... mi stavi guardando?', 'Sto bene qui, vicino a te', 'Posso nascondermi dietro la foglia?', 'Lo dico piano: ciao', 'Se arrossisco non vale', 'Guardami, ma non troppo'],
@@ -101,7 +102,8 @@ function pools(c, reason, mood) {
   const own = [
     `Oggi ho pensato a ${n.favorite}`.replace(/ a (i|gli|le|il|la) /, (_, a) => ` ${{ i: 'ai', gli: 'agli', le: 'alle', il: 'al', la: 'alla' }[a]} `),
     `Sai cosa mi piace? ${n.favorite[0].toUpperCase()}${n.favorite.slice(1)}`, `Parliamo un po' di ${n.favorite}? No? Dopo.`.replace(/di (i|gli|le|il|la) /, (_, a) => `${{ i: 'dei', gli: 'degli', le: 'delle', il: 'del', la: 'della' }[a]} `),
-    ...({ ombrello: ['Ti piace il mio ombrello?', 'C\'è posto anche per te qui sotto'], cappello: ['Il berretto mi dona, vero?', 'Orecchie al calduccio'], occhiali: ['Con questi occhiali sembro famos{o}', 'Chi, io? In incognito.'], sciarpa: ['Questa sciarpa sa di casa', 'Bella la mia sciarpa, eh?'], ventaglio: ['Un po\' d\'aria, finalmente', 'Te ne sventolo un po\'?'] }[c.wear] ?? []),
+    ...({ ombrello: ['Ti piace il mio ombrello?', 'C\'è posto anche per te qui sotto'], cappello: ['Il berretto mi dona, vero?', 'Orecchie al calduccio'], occhiali: ['Con questi occhiali sembro famos{o}', 'Chi, io? In incognito.'], sciarpa: ['Questa sciarpa sa di casa', 'Bella la mia sciarpa, eh?'], ventaglio: ['Un po\' d\'aria, finalmente', 'Te ne sventolo un po\'?'],
+      testa: ['Mi sta bene, in testa?', 'Sotto qui penso meglio'], viso: ['Mi riconosci lo stesso?', 'Ho l\'aria misteriosa, eh?'], collo: ['Elegante, vero?', 'Oggi mi sento in festa'], mano: ['Guarda cos\'ho qui!', 'Questo non lo mollo'], schiena: ['Visto da dietro sono ancora meglio', 'Mi sento prontissim{o} a tutto'] }[postoDi(c.wear) ?? c.wear] ?? []),
     `${n.saying}! Ti stavo cercando`, `${n.saying}!`,
   ];
   return { n, reason: REASON[signed], mood: MOOD[mood], own, character: CHARACTER[c.character] ?? CHARACTER.dolce };

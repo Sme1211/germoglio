@@ -37,7 +37,7 @@ let house = open(saved.stato);
 // La prima volta con questa versione si richiede il giardino intero: serve a capire se il server conosce le cose nuove.
 if (N.abbinato() && saved.vecchio === undefined) saved.revisione = null;
 /** Quello che un server più vecchio non sa rivivere: finché si è collegati a lui non si comincia, altrimenti andrebbe perso. */
-const NUOVE = new Set(['parti', 'torna', 'zaino', 'premio']);
+const NUOVE = new Set(['parti', 'torna', 'zaino', 'premio', 'saluta', 'abito', 'vesti']);
 function open(state) { const h = new House(state); h.weather = cielo(); return h; }
 /** Il tempo vero, se si è scelto un posto: le previsioni valgono anche senza rete. Altrimenti il giardino ha il suo, di stagione. */
 function cielo() { const w = previsto(leggiTempo(read('meteo')), Date.now()); return w && { ...w, at: Date.now() }; }
@@ -71,6 +71,8 @@ const ACTIONS = [
   [/^\/api\/serra$/, (_, { fa, ...b }) => ({ ...b, k: `serra-${fa}`, ...(fa === 'metti' && { id: randomHex(5), seme: b.seme ?? randomHex(6) }) })],
   [/^\/api\/viaggi$/, (_, { fa, ...b }) => ({ ...b, k: fa, ...(fa === 'parti' && { sorte: randomHex(6) }) })],
   [/^\/api\/desideri$/, (_, b) => ({ ...b, k: 'premio' })],
+  [/^\/api\/ospiti$/, (_, b) => ({ ospite: b.ospite, k: 'saluta' })],
+  [/^\/api\/guardaroba$/, (_, { fa, ...b }) => ({ ...b, k: fa === 'compra' ? 'abito' : 'vesti' })],
   // Donare e ricevere non hanno un indirizzo: li decide solo uno scambio finito.
   [/^\/api\/germogli\/([0-9a-f]+)\/(cura|gioco|nome|luogo)$/, (m, b) => ({ ...b, k: m[2], id: m[1] })],
 ];
@@ -140,7 +142,7 @@ async function sync() {
     queue.n = Math.max(queue.n, r.ricevute);
     Object.assign(saved, { io: r.io, mia: r.io.id, revisione: r.revisione, allineato: Date.now() });
     if (r.copia) {
-      saved.noti = Object.keys(r.copia.collection); saved.vecchio = !r.copia.viaggi;
+      saved.noti = Object.keys(r.copia.collection); saved.vecchio = !r.copia.ospiti;
       house = open(r.copia);
       house.replay(device(), queue.azioni); // quello fatto mentre il server rispondeva
     }

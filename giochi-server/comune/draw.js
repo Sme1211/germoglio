@@ -5,6 +5,8 @@ import { Rng } from './rng.js';
 import { expressed, stylesOf } from './genome.js';
 import { AXES } from './growth.js';
 import { WEARS } from './names.js';
+import { abito } from './abiti.js';
+import { postoDi } from './guardaroba.js';
 import { illumina, volume } from './luce.js';
 import { semeFesta } from './feste-semi.js';
 import { f, lerp, smooth, circle, ellipse, line, shape, at, leaf } from './brush.js';
@@ -87,7 +89,10 @@ const REPLACES = {
   ombrello: { memories: HELD, details: [] }, ventaglio: { memories: HELD, details: [] },
   cappello: { memories: ['compagnia', 'armonia'], details: HEAD_DETAILS },
   occhiali: { memories: [], details: FACE_DETAILS }, sciarpa: { memories: ['calma'], details: NECK_DETAILS },
+  mantello: { memories: ['energia', 'calma'], details: NECK_DETAILS },
 };
+/** Un accessorio del guardaroba toglie le stesse cose di quello per il meteo che sta nello stesso posto. */
+const COME = { testa: 'cappello', viso: 'occhiali', collo: 'sciarpa', mano: 'ombrello', schiena: 'mantello' };
 /**
  * Sceglie cosa si vede davvero: quello per il meteo prende il posto di ciò che sta nello stesso punto,
  * il resto si toglie finché si rientra nel tetto. Il DNA non cambia: torna tutto da solo.
@@ -97,13 +102,13 @@ export function extrasFor(genome, { stage, axes = [], wear = null, only = null }
   const x = expressed(genome);
   if (only) return { ears: only === 'ears' && Boolean(EARS[x.ears]), tail: only === 'tail' && Boolean(TAILS[x.tail]), detail: only === 'detail' ? x.detail : null, memories: AXES.includes(only) || only === 'armonia' ? [only] : [], wear: WEARS.includes(only) ? only : null, count: 1 };
   const balanced = axes.length === AXES.length; // Armonioso: un solo ricordo, con sei colori
-  const taken = REPLACES[wear] ?? { memories: [], details: [] };
+  const dove = postoDi(wear) ?? { cappello: 'testa' }[wear], taken = REPLACES[COME[dove] ?? wear] ?? { memories: [], details: [] };
   const memories = (stage === 3 ? (balanced ? ['armonia'] : [...axes]) : []).filter((a) => !taken.memories.includes(a));
   // Chi nasce da un seme delle feste ha già il suo ciuffo e la sua buccia: un dettaglio in più li coprirebbe.
   let detail = taken.details.includes(x.detail) || semeFesta(x.mutation) ? null : x.detail;
   if (['coroncina', 'cappellino', 'cerchietto', 'bombetta', 'bandana'].includes(detail) && memories.some((a) => a === 'compagnia' || a === 'armonia')) detail = null;
   let room = (stage === 3 ? MAX_EXTRAS.adult : MAX_EXTRAS.young) - memories.length - (detail ? 1 : 0) - (wear ? 1 : 0);
-  const has = { ears: Boolean(EARS[x.ears]) && wear !== 'cappello', tail: stage > 1 && Boolean(TAILS[x.tail]) };
+  const has = { ears: Boolean(EARS[x.ears]) && dove !== 'testa', tail: stage > 1 && Boolean(TAILS[x.tail]) && dove !== 'schiena' };
   // L'ordine è suo per sempre: la parte che lo distingue da piccolo è l'ultima che perde.
   const rng = new Rng(`extra:${genome.seed}`);
   const order = ['ears', 'tail'].map((k) => [rng.float(), k]).sort((a, b) => a[0] - b[0]).map(([, k]) => k);
@@ -123,9 +128,10 @@ export function extrasFor(genome, { stage, axes = [], wear = null, only = null }
  */
 export function drawGermoglio(genome, { stage = 0, axes = [], look = 'normale', sleep = false, mood = 'sereno', wear = null, focus = null, loose = false, title = '', stampa = null, luce = solita } = {}) {
   if (stampa) luce = null;
-  if (sleep && wear === 'occhiali') wear = null;
+  if (sleep && (wear === 'occhiali' || (postoDi(wear) === 'viso' && wear !== 'baffi'))) wear = null;
   const extra = extrasFor(genome, { stage, axes, wear, only: focus && EXTRA_PARTS.includes(focus) ? focus : focus ? 'niente' : null });
   wear = extra.wear;
+  const posto = postoDi(wear);
   const bare = focus === 'body' || focus === 'pattern'; // solo la sagoma
   const style = stylesOf(genome);
   let view = [0, VIEW.y, VIEW.w, VIEW.h];
@@ -153,18 +159,19 @@ export function drawGermoglio(genome, { stage = 0, axes = [], look = 'normale', 
     const w = 27 + x.width * 8, h = 58 + x.height * 10;
     const d = smooth([[0, 0], [w * .5, h * .2], [w * .98, h * .58], [w * .62, h * .94], [0, h], [-w * .62, h * .94], [-w * .98, h * .58], [-w * .5, h * .2]]);
     defs.push(`<clipPath id="${id}c"><path d="${d}"/></clipPath>`);
-    const inner = shape(d, fill) + `<g clip-path="url(#${id}c)">${buccia(w, festa ? h * .84 : h, x.patternSize * .4)}${shape(`M${f(w * .45)} 0Q${f(w * 1.1)} ${f(h * .6)} ${f(w * .2)} ${f(h)}H${f(w * 1.3)}V0Z`, c.dark, 'opacity=".28"')}</g>`
-      + (festa ? (wear === 'cappello' ? '' : at(0, 5, festa.cima(c), 0, .62)) : leaf(-24, 17, 7, c, false, 0, 4) + leaf(30, 12, 5, c, false, 1, 4))
+    const abi = posto ? abito(wear, { testa: [9, w * .58], viso: [h * .5, w * .4, 6, .72, w * .9], collo: [w * .84, h * .64, .62], corpo: [w, h] }) : {};
+    const inner = (abi.dietro ?? '') + shape(d, fill) + `<g clip-path="url(#${id}c)">${buccia(w, festa ? h * .84 : h, x.patternSize * .4)}${shape(`M${f(w * .45)} 0Q${f(w * 1.1)} ${f(h * .6)} ${f(w * .2)} ${f(h)}H${f(w * 1.3)}V0Z`, c.dark, 'opacity=".28"')}</g>`
+      + (festa ? (wear === 'cappello' || posto === 'testa' ? '' : at(0, 5, festa.cima(c), 0, .62)) : leaf(-24, 17, 7, c, false, 0, 4) + leaf(30, 12, 5, c, false, 1, 4))
       + at(0, h * .5, eyesFor(0, w * .4, 6, c, true) + (feel.brow ? brows(feel.brow, w * .4, 6, c) : '') + at(0, 9, (MOOD_MOUTHS[feel.mouth] ?? MOUTHS[1])(c), 0, feel.mouth ? .62 : .8)
         + (feel.around === 'lacrima' ? sweat(w * .5, 11, .5) : '') + ellipse(-w * .62, 7, 5, 3.4, c.blush, 'opacity=".6"') + ellipse(w * .62, 7, 5, 3.4, c.blush, 'opacity=".6"'))
       + (wear === 'cappello' ? at(0, 3, beanie(c, w * .56, 12, style.cappello)) : '') + (wear === 'occhiali' ? at(0, h * .5, sunglasses(w * .4, 6, style.occhiali)) : '')
-      + (wear === 'sciarpa' ? scarf(c, w * .84, h * .64, .62, style.sciarpa) : '')
-      + (festa ? '' : x.sex === 'femmina' ? (wear === 'cappello' ? '' : bow(w * .16, 7, .5, c.accent, c.accent2, 14))
-        : wear === 'occhiali' ? '' : [-1, 1].map((d) => at(d * w * .4, h * .5 - 9, leaf(90, 14, 3.8, { leaf: c.leafDark }, false, -7, 0), d * 12)).join(''));
+      + (wear === 'sciarpa' ? scarf(c, w * .84, h * .64, .62, style.sciarpa) : '') + (abi.sopra ?? '')
+      + (festa ? '' : x.sex === 'femmina' ? (wear === 'cappello' || posto === 'testa' ? '' : bow(w * .16, 7, .5, c.accent, c.accent2, 14))
+        : wear === 'occhiali' || posto === 'viso' ? '' : [-1, 1].map((d) => at(d * w * .4, h * .5 - 9, leaf(90, 14, 3.8, { leaf: c.leafDark }, false, -7, 0), d * 12)).join(''));
     const low = loose ? 0 : 13, soil = (s) => (loose ? '' : s);
     layers.push(glow ? circle(cx, ground - 30, 75, `url(#${id}g)`) : '',
       soil(ellipse(cx, ground + 3, 62, 15, '#5f4029')),
-      wear === 'ombrello' ? at(cx + 44, ground - 2, umbrella(c, 66, .82, 9, style.ombrello)) : '', wear === 'ventaglio' ? at(cx + 42, ground - 2, fan(c, .8, style.ventaglio)) : '',
+      wear === 'ombrello' ? at(cx + 44, ground - 2, umbrella(c, 66, .82, 9, style.ombrello)) : '', wear === 'ventaglio' ? at(cx + 42, ground - 2, fan(c, .8, style.ventaglio)) : '', abi.tiene ? at(cx + 42, ground - 2, abi.tiene, 0, .8) : '',
       `<g class="salto"><g class="respiro">${at(cx, ground - h + low, inner, (x.topTilt - .5) * 16)}</g>${at(cx, ground - h + low - 3, around(feel, w * .95, h * .8, c))}</g>`,
       soil(shape(`M${cx - 62} ${ground + 3}Q${cx - 34} ${ground - 7} ${cx - 8} ${ground + 1}T${cx + 62} ${ground + 3}A62 15 0 0 1 ${cx - 62} ${ground + 3}Z`, '#7a5436')
         + circle(cx - 36, ground + 8, 2.6, '#a3764f') + circle(cx + 28, ground + 9, 3, '#a3764f') + circle(cx + 6, ground + 12, 2, '#a3764f')));
@@ -208,7 +215,7 @@ export function drawGermoglio(genome, { stage = 0, axes = [], look = 'normale', 
     const ears = extra.ears ? [-1, 1].map((s) => `<g transform="translate(${f(s * earX)} ${f(h * .1)}) rotate(${s * 22})">${s < 0 ? '<g transform="scale(-1 1)">' : '<g>'}${EARS[x.ears](c)}</g></g>`).join('') : '';
     const tail = extra.tail ? at(seat(.84) - 5, h * .86, TAILS[x.tail](c), 0, lerp(.7, 1.05, grow) * bonsai) : '';
     const arms = stage < 2 || focus === 'tail' ? '' : [-1, 1].map((d) => {
-      const holds = d > 0 ? extra.memories.includes('altitudine') || wear === 'ombrello' || wear === 'ventaglio' : extra.memories.includes('casa');
+      const holds = d > 0 ? extra.memories.includes('altitudine') || wear === 'ombrello' || wear === 'ventaglio' || posto === 'mano' : extra.memories.includes('casa');
       return limb(x.arms, d * (armX - 4.5), armY - 2, d, c, grow * bonsai * 1.12, holds);
     }).join('');
 
@@ -224,11 +231,13 @@ export function drawGermoglio(genome, { stage = 0, axes = [], look = 'normale', 
     const crystal = ['cristallo', 'smeraldo'].includes(x.mutation) ? shape(`M${f(-w * .7)} ${f(h * .1)}L${f(-w * .2)} 0L${f(-w * .6)} ${f(h)}L${f(-w)} ${f(h)}Z`, '#ffffff', 'opacity=".35"') + shape(`M${f(w * .5)} ${f(h * .55)}L${f(w)} ${f(h * .4)}V${f(h)}L${f(w * .3)} ${f(h)}Z`, '#ffffff', 'opacity=".25"') : '';
     const detail = sexDetail(extra.detail, { h, seat, faceY: h * faceT, gap, eyeR, c, grow, small: bonsai < 1 ? .8 : 1 });
     const scarfS = lerp(.6, 1, grow) * (bonsai < 1 ? .78 : 1), scarfY = Math.max(h * .7, h * faceT + eyeR + 9 + 4 * scarfS); // sotto la bocca
+    const collo = [Math.min(seat(scarfY / h), seat((scarfY - 9 * scarfS) / h)) - 1.5 * scarfS, scarfY, scarfS];
     const outfit = wear === 'cappello' ? at(0, h * .02, beanie(c, seat(.17) * .97, h * .15, style.cappello))
       : wear === 'occhiali' ? at(0, h * faceT, sunglasses(gap, eyeR, style.occhiali))
-        : wear === 'sciarpa' ? scarf(c, Math.min(seat(scarfY / h), seat((scarfY - 9 * scarfS) / h)) - 1.5 * scarfS, scarfY, scarfS, style.sciarpa) : '';
+        : wear === 'sciarpa' ? scarf(c, collo[0], scarfY, scarfS, style.sciarpa) : '';
+    const abi = posto ? abito(wear, { testa: [h * .155, seat(.15)], viso: [h * faceT, gap, eyeR, lerp(.66, 1, grow) * (bonsai < 1 ? .8 : 1), seat(faceT) * .97], collo, corpo: [Math.max(...profile) * w, h] }) : {};
     // Chi è troppo piccolo per avere le braccia tiene le cose con un braccino apposta.
-    const held = wear === 'ombrello' || wear === 'ventaglio' ? (stage < 2 ? line(`M${f(armX - 4)} ${f(armY)}L${f(armX + 10)} ${f(armY + 3)}`, c.dark, 6) : '') + at(armX + 13, armY + 2, wear === 'ventaglio' ? fan(c, lerp(.62, 1, grow), style.ventaglio) : umbrella(c, armY + 12 * grow, lerp(.72, 1.14, grow), -7, style.ombrello)) : '';
+    const held = wear === 'ombrello' || wear === 'ventaglio' || abi.tiene ? (stage < 2 ? line(`M${f(armX - 4)} ${f(armY)}L${f(armX + 10)} ${f(armY + 3)}`, c.dark, 6) : '') + at(armX + 13, armY + 2, abi.tiene ? at(0, 0, abi.tiene, 0, lerp(.66, 1, grow) * (bonsai < 1 ? .8 : 1)) : wear === 'ventaglio' ? fan(c, lerp(.62, 1, grow), style.ventaglio) : umbrella(c, armY + 12 * grow, lerp(.72, 1.14, grow), -7, style.ombrello)) : '';
     const body = shape(d, fill) + `<g clip-path="url(#${id}c)">${focus === 'body' ? '' : buccia(w, h, x.patternSize)}${vol?.sotto ?? ''}${crystal}${shade}${bare ? '' : rosy}${vol?.sopra ?? ''}</g>`;
 
     const foot = at(cx, ground - ([2, 3, 6, 10].includes(x.feet) ? 4 : 1), feetFor(x.feet, Math.max(w * .76, Math.min(w, seat(.9) * 1.12)) / (lerp(.6, 1, grow) * bonsai) * lerp(.8, 1, grow), c), 0, lerp(.6, 1, grow) * bonsai);
@@ -240,7 +249,7 @@ export function drawGermoglio(genome, { stage = 0, axes = [], look = 'normale', 
       ellipse(cx, ground + 6, w * 1.12, 8, '#000000', 'opacity=".28" class="ombra"'),
       glow ? circle(cx, bodyTop + h * .5, h * .95, `url(#${id}g)`) : '',
       // Salta e cammina tutto intero: coda, piedi e quello che gli gira attorno. Il respiro invece è solo del corpo.
-      `<g class="salto">${at(cx, bodyTop, tail + back)}${foot}<g class="respiro">${at(cx, bodyTop, `<g class="ciuffo">${top}</g>` + ears + held + arms + body + face + detail + front + outfit)}</g>${at(cx, bodyTop, asleep ? '' : around(feel, Math.max(...profile) * w, h, c))}</g>`);
+      `<g class="salto">${at(cx, bodyTop, tail + back + (abi.dietro ?? ''))}${foot}<g class="respiro">${at(cx, bodyTop, `<g class="ciuffo">${top}</g>` + ears + held + arms + body + face + detail + front + outfit + (abi.sopra ?? ''))}</g>${at(cx, bodyTop, asleep ? '' : around(feel, Math.max(...profile) * w, h, c))}</g>`);
     const box = { // centro e lato di ogni inquadratura
       body: [cx, bodyTop + h * .5, h * 1.14], pattern: [cx, bodyTop + h * .5, h * 1.14],
       top: [cx, bodyTop - 24 * topScale, 98 * topScale], eyes: [cx, bodyTop + h * faceT, (gap + eyeR) * 2.7], mouth: [cx, bodyTop + h * faceT + eyeR + 7, 56],

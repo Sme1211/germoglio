@@ -17,6 +17,8 @@ import { semeFesta } from './feste-semi.js';
 import * as C from './cura.js';
 import * as V from './viaggi.js';
 import * as D from './desideri.js';
+import * as O from './ospiti.js';
+import * as A from './guardaroba.js';
 import { compleannoDa } from './compleanno.js';
 
 export { GardenError, cleanName };
@@ -59,6 +61,8 @@ export class House {
     this.state.serra = S.apriSerra(this.state.serra, randomHex(6));
     this.state.viaggi = V.apriViaggi(this.state.viaggi);
     this.state.desideri = D.apriDesideri(this.state.desideri);
+    this.state.ospiti = O.apriOspiti(this.state.ospiti, randomHex(6));
+    this.state.guardaroba = A.apriGuardaroba(this.state.guardaroba, this.state.creatures);
     // Chi risulta in viaggio e chi ha un biglietto devono essere gli stessi: nessuno resta per strada.
     for (const id of Object.keys(this.state.viaggi.via)) if (this.state.creatures[id]?.place !== V.VIAGGIO) delete this.state.viaggi.via[id];
     for (const c of this.list()) if (c.place === V.VIAGGIO && !this.state.viaggi.via[c.id]) c.place = GARDEN;
@@ -150,7 +154,7 @@ export class House {
   apriZaino({ id, sorte }) {
     const { viaggi: v, cura, serra } = this.state, i = v.zaini.findIndex((x) => x.id === id && (!sorte || x.sorte === sorte)), x = v.zaini[i], c = this.known(id);
     if (!x || !c) throw new GardenError('Questo zaino è già stato aperto', 409);
-    const r = V.zaino(x, c.genome, c.name, v.ricordi), seme = r.cose.some((y) => y.tipo === 'germoglio');
+    const r = V.zaino(x, c.genome, c.name, v.ricordi, this.state.guardaroba.miei), seme = r.cose.some((y) => y.tipo === 'germoglio');
     if (seme && S.occupati(serra) >= S.POSTI_SERRA) throw new GardenError('Nello zaino c\'è un seme di Germoglio, ma la serra è piena: piantane uno, poi aprilo', 409);
     v.zaini.splice(i, 1);
     for (const y of r.cose) {
@@ -158,6 +162,7 @@ export class House {
       if (y.tipo === 'semi') cura.semi[y.cosa] = (cura.semi[y.cosa] ?? 0) + y.n;
       if (y.tipo === 'cibo') cura.dispensa[y.cosa] = (cura.dispensa[y.cosa] ?? 0) + y.n;
       if (y.tipo === 'rugiada') cura.rugiada += y.n;
+      if (y.tipo === 'abito') A.riponi(this.state.guardaroba, y.cosa, x.at);
       if (y.tipo === 'germoglio') { const nome = S.nome10(`viaggio:${x.sorte}`); y.cosa = `viaggio-${nome}`; S.posa(serra, { id: nome, chiave: y.cosa, at: x.at, parents: [], genome: newGenome(`viaggio-${x.sorte}`) }); }
     }
     V.scrivi(v, { at: x.at, id, nome: c.name, meta: x.meta, storia: r.storia, ricordi: r.cose.filter((y) => y.tipo === 'ricordo').map((y) => y.cosa) });
@@ -169,6 +174,32 @@ export class House {
     const v = this.state.viaggi, fatti = V.quanti(v);
     return { fatti, massimo: V.MAX_VIA, mete: Object.keys(V.METE).map((k) => ({ k, mancano: V.mancano(v, k), fatti: v.fatti[k] ?? 0 })), ricordi: v.ricordi, diario: v.diario,
       via: Object.entries(v.via).map(([id, { meta, da, a }]) => ({ id, meta, da, a })), zaini: v.zaini.map(({ id, meta, at, sorte }) => ({ id, meta, at, sorte, nome: this.known(id)?.name ?? '' })) };
+  }
+
+  // ---------- ospiti e guardaroba (regole in ospiti.js e guardaroba.js) ----------
+  /** Gli oggetti che sono davvero nel prato, non quelli riposti. */
+  inMostra() { return Object.fromEntries(Object.entries(this.state.cura.arredi).filter(([, si]) => si)); }
+  /** L'ospite di adesso. Un giardino ancora vuoto non ha niente da guardare. */
+  ospite() { return this.list().length ? O.chiCe(this.state.ospiti, { at: this.now(), arredi: this.inMostra(), tempo: this.currentWeather().condition }) : null; }
+  saluta({ ospite }) {
+    this.tick();
+    const { ospiti, cura, guardaroba } = this.state;
+    if (!Object.hasOwn(O.OSPITI, ospite ?? '')) throw new GardenError('Questo ospite non c\'è');
+    // Un saluto che arriva in ritardo vale: chi c'era lo sapeva il telefono.
+    if (this.past === null && this.ospite() !== ospite) throw new GardenError(`${O.OSPITI[ospite].nome}: è già andato per la sua strada`, 409);
+    const r = O.saluta(ospiti, ospite, this.now()), abito = r.abito && A.riponi(guardaroba, r.abito, this.now()) ? r.abito : null;
+    cura.rugiada += r.dai; if (r.semi) cura.semi[r.semi] = (cura.semi[r.semi] ?? 0) + 1;
+    return { ...r, abito, ospite, volte: ospiti.visti[ospite].n };
+  }
+  ospitiView() {
+    const o = this.state.ospiti, qui = this.ospite(), t = O.turnoDi(this.now());
+    return { qui: qui && { k: qui, fino: t.a, salutato: o.visti[qui]?.turno === t.n }, visti: Object.fromEntries(Object.entries(o.visti).map(([k, { at, n }]) => [k, { at, n }])), tracce: o.tracce };
+  }
+  /** abito: si compra un accessorio. vesti: lo si mette a qualcuno, glielo si toglie o lo si lascia scegliere. */
+  armadio(a) {
+    this.tick();
+    if (a.k === 'abito') { A.compra(this.state.guardaroba, this.state.cura, a.cosa, this.now()); return {}; }
+    const c = this.presente(this.get(a.id)); A.vesti(this.state.guardaroba, c.id, a.cosa); this.settle(c); return { creature: this.view(c) };
   }
 
   // ---------- desideri e traguardi (regole in desideri.js) ----------
@@ -293,7 +324,11 @@ export class House {
     return skyFor(this.weather && now - this.weather.at < WEATHER_LIFE ? this.weather : null, new Date(now));
   }
 
-  wearOf(c) { return wearFor(this.currentWeather(), new Date(this.now()), { nature: natureOf(c.genome), seed: c.genome.seed }); }
+  wearOf(c) {
+    const g = this.state.guardaroba, giorno = localDay(this.now()), ids = this.list().map((x) => x.id), chiave = [giorno, ids, Object.keys(g.miei), Object.entries(g.addosso)].join();
+    if (this.pescato?.chiave !== chiave) this.pescato = { chiave, oggi: A.spontanei(g, giorno, ids) };
+    return A.addossoA(g, c.id, wearFor(this.currentWeather(), new Date(this.now()), { nature: natureOf(c.genome), seed: c.genome.seed }), this.pescato.oggi);
+  }
 
   moodOf(c) {
     const now = this.now(), date = localDay(now);
@@ -429,7 +464,7 @@ export class House {
     this.goHome(this.get(id));
     const c = this.canGive(id, by, device);
     this.remember(tx, id);
-    delete this.state.creatures[id];
+    delete this.state.creatures[id]; delete this.state.guardaroba.addosso[id];
     this.state.donated[id] = { ...c, place: GARDEN, given: { to: cleanName(a, 'un altro giardiniere'), at: this.now(), swap: Boolean(scambio) } };
     return this.state.donated[id];
   }
@@ -521,6 +556,8 @@ export class House {
     if (a.k === 'nascita') return this.born(device, a);
     if (C.CURE.includes(a.k)) return this.tend(a);
     if (a.k === 'premio') return this.premio(a);
+    if (a.k === 'saluta') return this.saluta(a);
+    if (a.k === 'abito') return this.armadio(a);
     if (String(a.k).startsWith('serra-')) return this.serra(a, by);
     if (!/^[0-9a-f]{10}$/.test(a.id)) throw new GardenError('Germoglio non valido');
     if (a.k === 'seme') return this.plant({ id: a.id, name: a.nome, seed: a.seme, by });
@@ -533,6 +570,7 @@ export class House {
     // Solo per le azioni che arrivano in ritardo: da vuoto, "past" vale adesso.
     if (this.past !== null && this.past < c.plantedAt) this.past = c.plantedAt;
     if (a.k === 'parti' || a.k === 'torna') return this.viaggio(a, device);
+    if (a.k === 'vesti') return this.armadio(a);
     if (a.k === 'cura') return this.care(a.id, a.tipo);
     if (a.k === 'gioco') return this.play(a.id, a.gioco, a.punti, by);
     if (a.k === 'nome') return this.rename(a.id, a.nome);
@@ -578,6 +616,7 @@ export class House {
     this.rientri();
     for (const c of this.list()) this.settle(c);
     this.germoglia();
+    O.impronte(this.state.ospiti, now, this.inMostra());
     return crossed;
   }
 
@@ -653,7 +692,7 @@ export class House {
     return Object.fromEntries(Object.entries(this.state.records).map(([game, r]) => [game, { points: r.points, at: r.at, by: this.state.players[r.by]?.nick ?? null, who: this.known(r.who)?.name ?? null }]));
   }
   snapshot() {
-    return { now: this.now(), weather: this.currentWeather(), records: this.records(), cura: this.curaView(), serra: this.serraView(), viaggi: this.viaggiView(), desideri: this.desideriView(), maxGrowing: MAX_GROWING, players: Object.keys(this.state.players).length, creatures: this.list().sort((a, b) => a.plantedAt - b.plantedAt).map((c) => this.view(c)),
+    return { now: this.now(), weather: this.currentWeather(), records: this.records(), cura: this.curaView(), serra: this.serraView(), viaggi: this.viaggiView(), desideri: this.desideriView(), ospiti: this.ospitiView(), guardaroba: this.state.guardaroba, maxGrowing: MAX_GROWING, players: Object.keys(this.state.players).length, creatures: this.list().sort((a, b) => a.plantedAt - b.plantedAt).map((c) => this.view(c)),
       donated: Object.values(this.state.donated).sort((a, b) => b.given.at - a.given.at).map((c) => ({ ...this.view(c), mood: 'felice', wear: null, place: { id: 'donato', name: c.given.to } })) };
   }
 }

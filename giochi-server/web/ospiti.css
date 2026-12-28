@@ -1,0 +1,26 @@
+/* L'ospite nel prato: come un Germoglio, ma è di passaggio. */
+.ospite{position:absolute;margin:0;padding:0;border:0;background:none;min-height:0;translate:-50% -96%;font-size:15px;font-weight:400;display:grid;justify-items:center}.ospite:hover{background:none}
+.ospite>div,.ospite svg{display:block;width:100%;overflow:visible}.ospite span{position:absolute;top:98%;padding:1px 10px;border-radius:9px;background:#0d1712a6;color:#f6f7ef;white-space:nowrap}
+.ospite[data-nuovo] span{background:var(--sole);color:var(--bosco);font-weight:700}.ospite[data-nuovo]>div{animation:ospite 2.6s ease-in-out infinite;transform-origin:50% 96%}@keyframes ospite{0%,70%,100%{transform:none}78%{transform:translateY(-9%) scale(.98,1.04)}86%{transform:scale(1.04,.96)}}
+.ospite em{position:absolute;left:50%;bottom:102%;transform:translateX(-50%);width:max-content;max-width:200px;padding:8px 13px;border-radius:14px;background:#f7f2e6;box-shadow:0 6px 20px #0005;color:#1c2a21;font-style:normal;line-height:1.3;z-index:3}
+.ospite .batte{animation:batte 1.1s ease-in-out infinite;transform-box:view-box;transform-origin:50px 50px}@keyframes batte{50%{transform:scaleX(.72)}}.ospite.salta>div{animation:saluto .7s ease-out}@keyframes saluto{30%{transform:translateY(-12%)}60%{transform:scale(1.05,.94)}}
+/* Il quaderno */
+.scheda-ospite{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bosco);border-radius:18px;padding:10px 12px}.scheda-ospite>svg{width:86px;height:86px}.scheda-ospite small{display:block;font-size:14px;color:var(--foglia);font-weight:700}#viaggi .scheda-ospite p{margin:2px 0 0;font-size:15px;line-height:1.35;color:var(--nebbia)}.scheda-ospite i svg{display:block;width:50px;height:50px}
+.scaffale>.ignoto{display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 8px;text-align:center}
+#viaggi .riga+h3{margin-top:18px}#viaggi .didascalia+.griglia{margin-top:12px}#guardaroba .carta-chi{padding:8px 3px;font-size:14px}
+/* Il guardaroba: la scena sopra, l'armadio sotto. */
+#guardaroba{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;overflow:hidden;background:var(--bosco)}#guardaroba[open]{display:grid;grid-template-rows:auto minmax(230px,1fr) auto}
+#guardaroba-alto{display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}#guardaroba-alto h2{flex:1;text-align:center;font-size:27px}
+#guardaroba-scena{position:relative;overflow:hidden;min-height:0}#guardaroba-fondo{position:absolute;inset:0}
+#guardaroba-corpo{position:absolute;left:50%;bottom:58px;translate:-50% 0;height:min(100% - 66px,330px);aspect-ratio:1}#guardaroba-corpo svg{width:100%;height:100%;overflow:visible}#guardaroba-corpo.salta{animation:saluto .6s ease-out}
+#guardaroba-nome{position:absolute;inset:auto 0 26px;display:flex;justify-content:center;align-items:center;gap:10px}#guardaroba-nome b{background:#fbf9eef2;color:#1e2c22;border-radius:10px;padding:4px 14px;font-size:17px}#guardaroba-nome button{min-width:48px;padding:0;font-size:26px;line-height:1}
+#guardaroba-basso{background:var(--muschio);border-radius:24px 24px 0 0;position:relative;margin-top:-18px;z-index:2;min-height:0;display:flex;flex-direction:column}
+#guardaroba-piano{padding:16px 16px max(16px,env(safe-area-inset-bottom));max-height:50dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1}#guardaroba-piano>*{max-width:760px;margin-left:auto;margin-right:auto}#guardaroba-piano h4{font-size:17px;margin-top:16px;margin-bottom:8px}#guardaroba-piano .schede{justify-content:center}
+#guardaroba-errore{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);background:var(--sole);color:var(--bosco);font-weight:700;border-radius:18px;padding:9px 16px;margin:0;text-align:center}#guardaroba-errore:empty{display:none}
+@media(min-aspect-ratio:11/10){#guardaroba[open]{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.15fr)}#guardaroba-alto{grid-column:1/-1}#guardaroba-basso{border-radius:24px 0 0 0;margin:0 0 0 -18px}#guardaroba-piano{max-height:none}}
+@media(max-height:480px){#guardaroba-alto{padding-top:6px;padding-bottom:4px}#guardaroba-alto h2{font-size:22px}#guardaroba-corpo{bottom:46px;height:calc(100% - 50px)}#guardaroba-nome{bottom:8px}}
+@media(max-width:400px){#guardaroba-alto h2{font-size:22px}}
+@media(max-width:359px){#guardaroba-alto{gap:6px}#guardaroba-alto h2{font-size:17px}#guardaroba-alto button{padding-left:10px;padding-right:10px}.scheda-ospite{grid-template-columns:64px minmax(0,1fr) auto}.scheda-ospite>svg{width:64px;height:64px}}
+@media(prefers-reduced-motion:reduce){.ospite *,.ospite>div,#guardaroba-corpo{animation:none!important}}
+/* Telefono sdraiato: con cinque voci in mezzo schermo le icone non ci stanno, restano i nomi. */
+@media(max-height:480px){#viaggi-voci svg{display:none}#viaggi-voci button{padding:4px 2px;min-width:0}#viaggi-voci [data-attese]:not([data-attese=''])::after{left:auto;right:0;top:-6px}}

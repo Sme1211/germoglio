@@ -3,6 +3,7 @@
 // Le domande arrivano da Wrist.kt; valgono solo da un orologio abbinato al telefono e con l'app firmata uguale.
 import { GardenError } from '/comune/errori.js';
 import { drawGermoglio } from '/comune/draw.js';
+import { eAbito } from '/comune/guardaroba.js';
 import { WEARS } from '/comune/names.js';
 import { MOODS } from '/comune/mood.js';
 
@@ -15,7 +16,7 @@ export function polso({ casa, fai, salva, server = () => '', avvisi = null }) {
     ['POST', /^\/api\/abbina$/, () => { const c = casa(); c.conto.n = 0; const w = c.house.wrist(c.house.state.devices[c.mia]); salva(); return { id: w.id, token: '' }; }],
     ['GET', /^\/api\/stato$/, () => { const { house, mia } = casa(), io = house.wrist(house.state.devices[mia]).id; house.tick(); const s = house.snapshot(); return { io, now: s.now, records: s.records, creatures: s.creatures.map(small) }; }],
     ['GET', /^\/api\/germogli\/([0-9a-f]+)\/fuori$/, (m) => { const { house } = casa(); house.tick(); return house.outing(m[1]); }],
-    ['GET', /^\/api\/germogli\/([0-9a-f]+)\/disegno$/, (m, _, q) => { const { house } = casa(), c = house.get(m[1]), asked = q.get('umore') ?? '', worn = q.get('addosso'); return drawGermoglio(c.genome, { luce: null, stage: c.stage, axes: c.form?.axes ?? [], look: c.look, mood: Object.hasOwn(MOODS, asked) ? asked : house.moodOf(c).mood, wear: WEARS.includes(worn) ? worn : null, sleep: q.get('sonno') === '1' }); }],
+    ['GET', /^\/api\/germogli\/([0-9a-f]+)\/disegno$/, (m, _, q) => { const { house } = casa(), c = house.get(m[1]), asked = q.get('umore') ?? '', worn = q.get('addosso'); return drawGermoglio(c.genome, { luce: null, stage: c.stage, axes: c.form?.axes ?? [], look: c.look, mood: Object.hasOwn(MOODS, asked) ? asked : house.moodOf(c).mood, wear: WEARS.includes(worn) || eAbito(worn) ? worn : null, sleep: q.get('sonno') === '1' }); }],
     // Chi sceglie il giardino del server di casa: l'orologio chiede qui dov'è.
     ['GET', /^\/api\/server$/, () => ({ indirizzo: server() })],
     ['POST', /^\/api\/passi$/, (_, b) => fai({ k: 'passi', giorni: b.giorni })],

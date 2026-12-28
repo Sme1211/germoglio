@@ -3,6 +3,8 @@ import { illuminaSvg } from '/comune/luce.js';
 import { precipita } from '/meteo.js';
 import { stagione, veduta } from '/paesaggio.js';
 import { ARREDI, BISOGNI, CIBI, NOMI_BISOGNI, POCO, TISANE, dovArredo } from '/comune/cura.js';
+import { ABITI } from '/comune/guardaroba.js';
+import { abitoSolo } from '/comune/abiti.js';
 import { occupato as occupatoArredi, stileArredo, veste } from '/disponi.js';
 import { say } from '/comune/voice.js';
 import { tone } from '/giochi.js';
@@ -25,10 +27,10 @@ const notte = () => { const h = new Date().getHours(); return h >= 22 || h < 7; 
 
 /** Quanto manca, detto corto. */
 export function manca(ms) { const m = Math.ceil(ms / 60_000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; }
-async function agisci(a) {
+async function agisci(a, dove = '/api/cura') {
   if (!ui.ready()) { $('luogo').close(); ui.enter(); return null; }
   if (occupato) return null; occupato = true;
-  try { return await ui.api('/api/cura', a); } catch (e) { errore(e.message); return null; } finally { occupato = false; }
+  try { return await ui.api(dove, a); } catch (e) { errore(e.message); return null; } finally { occupato = false; }
 }
 let zitto = null;
 function errore(t) { clearTimeout(zitto); $('luogo-errore').textContent = t; zitto = setTimeout(() => { $('luogo-errore').textContent = ''; }, 4500); }
@@ -107,9 +109,10 @@ const PIANI = {
   },
   radura: (c) => `<p class="invito">${c.today.games ? `Oggi ${c.today.games === 1 ? 'ancora una partita fa' : `ancora ${c.today.games} partite fanno`} crescere ${esc(c.name)}` : 'Per oggi ha giocato abbastanza per crescere: il resto è tutto divertimento'}</p><div class="riga centro"><button class="si" data-l="gioca">Ai giochi</button></div><p class="nota centro">Ogni partita vale gocce di rugiada, da spendere alla Serra e al Mercatino.</p>`,
   serra: (c, k) => `<div class="riga schede"><button data-vaso-vista="semi" aria-pressed="${vasi === 'semi'}">Semi</button><button data-vaso-vista="tisane" aria-pressed="${vasi === 'tisane'}">Tisane</button></div>${vasi === 'semi' ? serraSemi() : `<div class="scaffale">${Object.entries(TISANE).map(([x, t]) => `<button data-tisana="${x}" ${k.rugiada < t.costo || c.dorme ? 'disabled' : ''}>${accesa(tisana(x))}<b>${t.nome}</b><span>${t.testo}</span>${prezzo(t.costo)}</button>`).join('')}</div>`}`,
-  mercatino: (c, k) => `<div class="riga schede"><button data-banco="semi" aria-pressed="${banco === 'semi'}">Semi</button><button data-banco="arredi" aria-pressed="${banco === 'arredi'}">Per il giardino</button></div>${banco === 'arredi' && Object.values(k.arredi).some(Boolean) ? '<div class="riga centro"><button class="si" data-l="disponi">Sposta gli oggetti nel giardino</button></div><p class="nota centro">Oppure, nel prato, tieni premuto un oggetto.</p>' : ''}
+  mercatino: (c, k) => `<div class="riga schede"><button data-banco="semi" aria-pressed="${banco === 'semi'}">Semi</button><button data-banco="arredi" aria-pressed="${banco === 'arredi'}">Per il giardino</button><button data-banco="abiti" aria-pressed="${banco === 'abiti'}">Accessori</button></div>${banco === 'arredi' && Object.values(k.arredi).some(Boolean) ? '<div class="riga centro"><button class="si" data-l="disponi">Sposta gli oggetti nel giardino</button></div><p class="nota centro">Oppure, nel prato, tieni premuto un oggetto.</p>' : ''}
     <div class="scaffale">${banco === 'semi'
     ? Object.entries(CIBI).map(([x, t]) => `<button data-compra="${x}" ${k.rugiada < t.costo ? 'disabled' : ''}>${accesa(SEMI(x))}<b>${t.nome}</b><span>${durata(t.ore)}, ${t.frutti} per pianta${k.semi[x] ? `. Ne hai ${k.semi[x]}` : ''}</span>${prezzo(t.costo)}</button>`).join('')
+    : banco === 'abiti' ? Object.entries(ABITI).filter(([, t]) => t.costo).map(([x, t]) => { const mio = ui.state().guardaroba?.miei[x]; return `<button ${mio ? 'class="mio" data-l="vesti"' : `data-abito="${x}" ${k.rugiada < t.costo ? 'disabled' : ''}`}>${accesa(abitoSolo(x))}<b>${t.nome}</b>${mio ? '<span>È tuo. Tocca per provarlo</span>' : prezzo(t.costo)}</button>`; }).join('')
     : Object.entries(ARREDI).map(([x, t]) => (k.arredi[x] === undefined ? `<button data-compra="${x}" ${k.rugiada < t.costo ? 'disabled' : ''}>${ARREDO[x]}<b>${t.nome}</b>${prezzo(t.costo)}</button>` : `<button class="mio" data-arredo="${x}" aria-pressed="${k.arredi[x]}">${ARREDO[x]}<b>${t.nome}</b><span>${k.arredi[x] ? 'Nel giardino. Tocca per riporlo' : 'Riposto. Tocca per metterlo'}</span></button>`)).join('')}</div>`,
 };
 /** I dieci vasi, con davanti i regali che aspettano. */
@@ -165,6 +168,8 @@ async function tocco(e) {
   if (s.posto !== undefined) return zappa(Number(s.posto));
   if (s.tisana) { const r = await agisci({ k: 'tisana', id: c.id, tisana: s.tisana }); if (r) { nota(523, 698, 880); salta(); dice(say(r.creature, 'tisana')); } return; }
   if (s.compra) { if (await agisci({ k: 'compra', cosa: s.compra })) { nota(784, 1047); errore(''); } return; }
+  if (s.abito) { if (await agisci({ fa: 'compra', cosa: s.abito }, '/api/guardaroba')) nota(784, 1047); return; }
+  if (s.l === 'vesti') { $('luogo').close(); return ui.vesti(); }
   if (s.arredo) { await agisci({ k: 'arredo', cosa: s.arredo, si: b.getAttribute('aria-pressed') !== 'true' }); return; }
   if (s.l === 'nanna') { const r = await agisci({ k: 'nanna', id: c.id, si: true }); if (r) { nota(523, 440, 349); dice(say(r.creature, 'nanna')); } return; }
   if (s.l === 'sveglia') { const r = await agisci({ k: 'nanna', id: c.id, si: false }); if (r) { nota(440, 587); salta(); dice(say(r.creature, 'sveglia')); } return; }

@@ -10,7 +10,7 @@ function rileggi() {
 }
 /** Quanta parte di un riquadro sta sotto gli oggetti più avanti di z, da 0 a 1. */
 const parte = (o, x, y, w, h) => Math.max(0, Math.min(x + w, o.x + o.w) - Math.max(x, o.x)) * Math.max(0, Math.min(y + h, o.y + o.h) - Math.max(y, o.y)) / (w * h);
-export const coperto = (x, y, w, h, z) => oggetti.reduce((n, o) => (o.z > z ? Math.max(n, parte(o, x, y, w, h)) : n), 0);
+export const coperto = (x, y, w, h, z) => (oggetti.length || rileggi(), oggetti).reduce((n, o) => (o.z > z ? Math.max(n, parte(o, x, y, w, h)) : n), 0);
 
 function vela(el, m) {
   const via = [...m.values()].filter((b) => b.k > 0).sort((a, b) => b.k - a.k).slice(0, PIU), s = el.style;

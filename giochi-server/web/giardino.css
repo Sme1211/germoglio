@@ -28,7 +28,7 @@ button:disabled{opacity:.45;cursor:default}
 #mondo{position:relative;height:100%;overflow:hidden}#ciuffi{pointer-events:none}#ciuffi canvas{position:absolute;translate:-50% -100%}
 #prato{position:static}
 /* Un minigioco copre tutto lo schermo: il giardino sotto non va disegnato lo stesso a ogni fotogramma. */
-body:has(#partita[open],#luogo[open],#viaggi[open]) #scena{visibility:hidden}body:has(#partita[open],#luogo[open],#viaggi[open]) #scena :not([data-strato]){animation-play-state:paused!important}
+body:has(#partita[open],#luogo[open],#viaggi[open],#guardaroba[open]) #scena{visibility:hidden}body:has(#partita[open],#luogo[open],#viaggi[open],#guardaroba[open]) #scena :not([data-strato]){animation-play-state:paused!important}
 #vuoto{position:absolute;z-index:140;inset:auto 0 30%;margin:0 auto;width:max-content;max-width:calc(100% - 48px);padding:8px 18px;border-radius:18px;background:var(--pannello);text-align:center;font-size:20px;pointer-events:none}
 #barra{position:fixed;inset:0 0 auto;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 #barra nav{display:flex;flex-wrap:wrap;gap:8px}
@@ -154,7 +154,7 @@ fieldset{border:0;margin:14px 0 0;padding:0}legend{font-weight:700;padding:0}
 .corto{display:none}
 .posti{display:grid;gap:8px;list-style:none;margin:.5em 0 1.2em;padding:0}.posti li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--bosco);border-radius:16px;padding:8px 14px}.posti svg{width:64px;height:62px;flex:none}.posti span{flex:1 1 90px;min-width:0;overflow-wrap:anywhere}.posti b{display:block}.posti button{flex:0 0 auto;margin-left:auto}
 /* Sul telefono tutte le finestre si aprono allo stesso modo: dal basso, larghe quanto lo schermo. */
-@media(max-width:700px){dialog:not(#partita,#luogo,#viaggi){--p:16px;width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0;max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + 10px));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:700px){dialog:not(#partita,#luogo,#viaggi,#guardaroba){--p:16px;width:100vw;max-width:none;margin:auto 0 0;border-width:1px 0 0;border-radius:22px 22px 0 0;max-height:calc(100dvh - max(24px,env(safe-area-inset-top) + 10px));padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .gruppi{flex-wrap:nowrap;gap:6px}.gruppi button{flex:1 1 auto;padding:0 8px}.chi{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:calc(var(--p)*-1);margin-right:calc(var(--p)*-1);padding:0 var(--p)}.chi button{flex:none}.posti li{padding:8px 10px 8px 12px}.posti svg{width:54px;height:53px}.posti button{padding:0 13px}
 #barra h1,.lungo{display:none}.corto{display:inline}
 #barra nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--pannello);border-top:1px solid var(--bordo)}

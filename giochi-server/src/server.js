@@ -10,6 +10,7 @@ import { Garden, GardenError, localDay } from './garden.js';
 import { MAX_ACTIONS, randomHex } from '../comune/house.js';
 import { Profiles } from './profili.js';
 import { drawGermoglio } from '../comune/draw.js';
+import { eAbito } from '../comune/guardaroba.js';
 import { WEARS } from '../comune/names.js';
 import { MOODS, TOUCH_TIME } from '../comune/mood.js';
 import { Idee } from './idee.js';
@@ -110,6 +111,8 @@ export async function createApp({ dir, now = Date.now, log = console.log, fetche
     ['POST', /^\/api\/serra$/, (_, b, d) => { const r = garden.serra({ k: `serra-${b.fa}`, id: garden.newId(), chiave: b.chiave, nome: b.nome, incrocio: b.incrocio, seme: b.seme, madre: b.madre, padre: b.padre }, d.player); return b.fa === 'pianta' ? one(r) : {}; }],
     ['POST', /^\/api\/viaggi$/, (_, b, d) => garden.viaggio({ k: b.fa, id: b.id, meta: b.meta, merenda: b.merenda, sorte: b.fa === 'parti' ? randomHex(6) : b.sorte }, d)],
     ['POST', /^\/api\/desideri$/, (_, b) => garden.premio(b)],
+    ['POST', /^\/api\/ospiti$/, (_, b) => garden.saluta(b)],
+    ['POST', /^\/api\/guardaroba$/, (_, { fa, ...b }) => garden.armadio({ ...b, k: fa === 'compra' ? 'abito' : 'vesti' })],
     ['POST', /^\/api\/nascita$/, (_, b, d) => ({ nascita: garden.born(d, b) })],
     ['POST', /^\/api\/passi$/, (_, b, d) => garden.walk(d, b.giorni)],
     ['POST', /^\/api\/codice$/, async (_, b, d) => ({ codice: await newCode(d.player), minuti: CODE_LIFE / 60_000 })],
@@ -169,7 +172,7 @@ export async function createApp({ dir, now = Date.now, log = console.log, fetche
         const asked = url.searchParams.get('umore');
         const mood = Object.hasOwn(MOODS, asked ?? '') ? asked : garden.moodOf(c).mood;
         res.writeHead(200, { 'content-type': TYPES['.svg'], 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'" });
-        return res.end(drawGermoglio(c.genome, { stage: c.stage, axes: c.form?.axes ?? [], look: c.look, mood, wear: WEARS.includes(worn) ? worn : null, sleep: url.searchParams.get('sonno') === '1' }));
+        return res.end(drawGermoglio(c.genome, { stage: c.stage, axes: c.form?.axes ?? [], look: c.look, mood, wear: WEARS.includes(worn) || eAbito(worn) ? worn : null, sleep: url.searchParams.get('sonno') === '1' }));
       }
       const out = req.method === 'GET' && /^\/api\/germogli\/([0-9a-f]+)\/fuori$/.exec(path);
       if (out) { garden.tick(); return json(200, garden.outing(out[1])); }
