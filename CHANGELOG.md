@@ -4,7 +4,7 @@ Dalla più recente alla più vecchia. I file di ogni versione sono nella [pagina
 
 **Da sapere, per tutte:** le prove sono fatte al computer, in formato telefono, tablet e PC. Fluidità, batteria e avvisi vanno ancora verificati su più apparecchi veri.
 
-## 1.2.0 - 28 dicembre 2026
+## 1.2.0 - 29 dicembre 2026
 
 **Nuovo**
 - Ospiti: dodici animali passano dal giardino a seconda di oggetti, stagione, ora e tempo. Quaderno con visite, indizi e impronte di chi è passato a gioco chiuso.
