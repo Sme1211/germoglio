@@ -50,16 +50,16 @@ try {
   await size(390, 844); await wait(900);
 
   // Nel prato c'è qualcuno: un avviso lo dice, il tasto Viaggi lo conta, e il quaderno si apre da lì.
-  await until("Boolean(document.querySelector('.ospite[data-nuovo]'))"); assert.match(await js("document.querySelector('#apri-viaggi').dataset.attese"), /^[1-9]/);
-  assert.equal(await testo('.ospite span'), maggio ? 'Chi sarà?' : 'Volpe');
+  await until("Boolean(document.querySelector('.passante[data-nuovo]'))"); assert.match(await js("document.querySelector('#apri-viaggi').dataset.attese"), /^[1-9]/);
+  assert.equal(await testo('.passante span'), maggio ? 'Chi sarà?' : 'Volpe');
   await click('#apri-viaggi'); await until("document.querySelector('#viaggi').dataset.voce === 'ospiti'"); await snap('quaderno'); await ordine('quaderno');
   assert.match(await testo('#viaggi-piano'), maggio ? /mai visto/ : /Volpe/); assert.match(await testo('#viaggi-piano'), /Resta fino alle/); assert.match(await testo('.didascalia'), /qualcuno che non conosci ancora[\s\S]*scoiattolo/);
   assert.equal(await js("document.querySelectorAll('.scheda-ospite').length"), 12); assert.equal(await js("document.querySelectorAll('.scheda-ospite.ignoto').length"), maggio ? 9 : 8);
   await js("document.querySelector('.scheda-ospite').scrollIntoView()"); await snap('elenco');
   // "Dov'è" porta lo sguardo da lui; un tocco lo saluta.
-  await click('[data-guarda]'); await wait(900); const r = await js("(() => { const r = document.querySelector('.ospite').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, innerWidth, innerHeight]; })()"); assert.ok(r[0] > -5 && r[1] < r[4] + 5 && r[2] > 60 && r[3] < r[5], r.join()); assert.ok(r[1] - r[0] >= 44 && r[3] - r[2] >= 44); await snap('prato');
-  await js("document.querySelector('.ospite').click()"); await until("Boolean(document.querySelector('.ospite em')) && !document.querySelector('.ospite[data-nuovo]')", 'il saluto'); assert.match(await testo('#avviso'), maggio ? /Farfalla: ora vi conoscete. 20 gocce/ : /ora siete amici. In regalo: mascherina/); await snap('saluto');
-  await js("document.querySelector('.ospite').click()"); await wait(200); assert.ok(await testo('.ospite em'));
+  await click('[data-guarda]'); await wait(900); const r = await js("(() => { const r = document.querySelector('.passante').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, innerWidth, innerHeight]; })()"); assert.ok(r[0] > -5 && r[1] < r[4] + 5 && r[2] > 60 && r[3] < r[5], r.join()); assert.ok(r[1] - r[0] >= 44 && r[3] - r[2] >= 44); await snap('prato');
+  await js("document.querySelector('.passante').click()"); await until("Boolean(document.querySelector('.passante em')) && !document.querySelector('.passante[data-nuovo]')", 'il saluto'); assert.match(await testo('#avviso'), maggio ? /Farfalla: ora vi conoscete. 20 gocce/ : /ora siete amici. In regalo: mascherina/); await snap('saluto');
+  await js("document.querySelector('.passante').click()"); await wait(200); assert.ok(await testo('.passante em'));
   await click('#apri-viaggi'); await click('[data-voce=ospiti]'); assert.match(await testo('[data-saluta]'), /chiacchiere/); await click('[data-saluta]'); await until("Boolean(document.querySelector('#viaggi-errore').textContent)", 'due chiacchiere');
   await click('[data-voce=traguardi]'); assert.match(await testo('#viaggi-piano'), /Porta aperta[\s\S]*/); await click('[data-v=chiudi]');
 

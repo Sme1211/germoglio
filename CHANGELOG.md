@@ -4,6 +4,17 @@ Dalla più recente alla più vecchia. I file di ogni versione sono nella [pagina
 
 **Da sapere, per tutte:** le prove sono fatte al computer, in formato telefono, tablet e PC. Fluidità, batteria e avvisi vanno ancora verificati su più apparecchi veri.
 
+## 1.2.0 - 28 dicembre 2026
+
+**Nuovo**
+- Ospiti: dodici animali passano dal giardino a seconda di oggetti, stagione, ora e tempo. Quaderno con visite, indizi e impronte di chi è passato a gioco chiuso.
+- Guardaroba: ventiquattro accessori, comprati al Mercatino, trovati in viaggio o regalati dagli ospiti alla terza visita. Ognuno è unico e passa da un Germoglio all'altro.
+- Due traguardi: Porta aperta e Che eleganza.
+- Trasloco: chi teneva il giardino su un server di casa lo porta tutto sul dispositivo dal Profilo.
+
+**Cambiato**
+- Il server facoltativo non si propone più a chi non lo usa già.
+
 ## 1.1.0 - 28 dicembre 2026
 
 **Nuovo**

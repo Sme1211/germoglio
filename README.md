@@ -16,7 +16,7 @@
 
 | Versione | Dispositivi | Prezzo | Cosa serve |
 |:---:|:---:|:---:|:---:|
-| **1.1.0** | Android 8, Wear OS 3, Windows 10 e successivi | gratis, senza pubblicità né acquisti | nessun account; Internet solo per scambi lontani, tempo vero e versioni nuove |
+| **1.2.0** | Android 8, Wear OS 3, Windows 10 e successivi | gratis, senza pubblicità né acquisti | nessun account; Internet solo per scambi lontani, tempo vero e versioni nuove |
 
 **Indice:** [Come si gioca](#come-si-gioca) · [Schermate](#schermate) · [Installare](#installare) · [Aggiornare](#aggiornare) · [Dati e rete](#dati-e-rete) · [Domande frequenti](#domande-frequenti) · [Il codice](#il-codice) · [Da collaudare](#da-collaudare)
 
@@ -30,7 +30,9 @@
 4. **Portalo con te.** Sta sul telefono o sull'orologio, e i tuoi passi lo aiutano a crescere. Senza contapassi cresce lo stesso, più piano.
 5. **Mandalo in viaggio.** Gli adulti partono per il bosco, il lago o la vetta e tornano dopo qualche ora con ricordi, semi e una storia. Nessuno si perde.
 6. **Ascolta i desideri.** Ogni giorno qualcuno chiede una piccola cosa. Se salti un giorno non perdi niente.
-7. **Allarga la famiglia.** Un maschio e una femmina adulti danno un seme che somiglia a tutti e due. I Germogli si possono anche donare o scambiare: basta dettare un codice di sei caratteri.
+7. **Accogli gli ospiti.** Dodici animali passano a trovarti, se nel prato trovano quello che gli piace. Un quaderno dà gli indizi, e chi diventa amico porta un regalo.
+8. **Vestili.** Nel guardaroba ci sono ventiquattro accessori da comprare, trovare in viaggio o ricevere dagli ospiti.
+9. **Allarga la famiglia.** Un maschio e una femmina adulti danno un seme che somiglia a tutti e due. I Germogli si possono anche donare o scambiare: basta dettare un codice di sei caratteri.
 
 ### Come cresce
 
@@ -58,6 +60,8 @@ Alba e tramonto seguono il sole vero. Sul telefono, se scegli il tuo paese, nel 
 ### Sul telefono
 
 <p align="center"><img src="immagini/telefono-1.jpg" alt="Giardino, orto, stagno e mercatino" width="100%"></p>
+
+<p align="center"><img src="immagini/ospiti.jpg" alt="Il quaderno degli ospiti, il guardaroba e gli accessori del mercatino" width="100%"></p>
 
 ### Sull'orologio
 
@@ -156,7 +160,7 @@ Regole, disegni e pagine sono scritti una volta sola in `giochi-server`, in Java
 | [`giochi-server/comune/`](giochi-server/comune/) | Regole del gioco: DNA, crescita, umore, cura, feste, scambi, disegni delle creature |
 | [`giochi-server/web/`](giochi-server/web/) | Pagine del giardino, luoghi, paesaggio e minigiochi |
 | [`giochi-server/app/`](giochi-server/app/) | Quello che cambia quando le pagine stanno in un'app; preparazione dei file da pubblicare |
-| [`giochi-server/src/`](giochi-server/src/) | Server facoltativo per avere lo stesso giardino su più schermi di casa |
+| [`giochi-server/src/`](giochi-server/src/) | Server per la rete di casa, in via di ritiro: il gioco non lo propone più |
 | [`giochi-server/postino/`](giochi-server/postino/) | Doni, scambi e suggerimenti via Internet, su Cloudflare Workers |
 | [`germoglio/`](germoglio/) | App per telefono e tablet, orologio (Kotlin) e PC (Electron), con le loro prove |
 | [`giochi-server/docs/GERMOGLIO.md`](giochi-server/docs/GERMOGLIO.md) | Regole, decisioni prese e stato delle prove |

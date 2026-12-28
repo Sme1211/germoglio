@@ -181,10 +181,27 @@ Germoglio del giardino, sagoma appena visibile e sfocata con "?????" le altre. Q
 - Quello che troveranno è deciso alla partenza da un numero (`sorte`): telefono e server trovano le stesse cose, e riaprire il gioco non le cambia. Carattere, gusti e merenda contano.
 - Ventiquattro ricordi, sei per posto; quelli che mancano escono più spesso, i doppioni valgono 4, 9 o 25 gocce. Il diario tiene le ultime 40 storie.
 - Desideri (`comune/desideri.js`): tre al giorno in tutto il giardino, uguali su ogni schermo perché nascono da `serra.sale` e dalla data. Da 8 a 24 gocce, 10 in più se si esaudiscono tutti e tre.
-- Traguardi: dodici, quattro livelli, 10, 25, 50 e 90 gocce. Si contano dal giardino com'è, quindi valgono anche per chi gioca da prima.
+- Traguardi: quattordici, quattro livelli, 10, 25, 50 e 90 gocce. Si contano dal giardino com'è, quindi valgono anche per chi gioca da prima.
 - Pagina `web/viaggi.js`, disegni `web/viaggi-disegni.js`, prova `prova/viaggi.mjs`.
 
-## 18. Server facoltativo
+### Ospiti (regole in `comune/ospiti.js`)
+
+- Dodici animali, uno alla volta, per turni di due ore. Contano gli oggetti nel prato, i mesi, le ore e il tempo che fa. Chi non si è mai visto ha la precedenza.
+- Chi passa è deciso da giorno, turno e `ospiti.sale`: riaprire il gioco non cambia l'ospite. Dopo il saluto resta fino alla fine del turno.
+- Un saluto per visita: 20 gocce la prima volta, poi poche gocce o un seme. Alla terza visita un accessorio, uno diverso per ogni ospite.
+- A gioco chiuso restano le impronte dell'ultima giornata. Chi vuole un tempo preciso non ne lascia, perché il tempo di allora non si sa.
+
+### Guardaroba (regole in `comune/guardaroba.js`, disegni in `comune/abiti.js`)
+
+- Ventiquattro accessori in cinque posti: testa, viso, collo, mano, schiena. Otto si comprano, quattro si trovano in viaggio (uno per posto), dodici li regalano gli ospiti.
+- Se ne porta uno alla volta e prende il posto di quello per il meteo: il tetto di cose addosso non cambia. Di ognuno ce n'è uno solo.
+- Tre scelte per ogni Germoglio: un accessorio, niente, oppure "sceglie da sé". In quel caso segue il tempo e ogni tanto pesca dall'armadio.
+- Chi viene donato parte senza accessorio: resta nel giardino.
+
+## 18. Server facoltativo (in via di ritiro)
+
+- Deciso il 28 dicembre 2026: il gioco gira solo sui dispositivi. L'app non propone più il server; chi lo usava porta tutto sul dispositivo con "Porta tutto qui" (`trasloca` in `app/casa.js`).
+  Finché il giardino sta su un server più vecchio, viaggi, ospiti e guardaroba aspettano il trasloco.
 - Node.js 20 o successivo, senza dipendenze. Si installa su Debian 13 con `deploy/installa.sh`. Dati in `/var/lib/germoglio`, con copia precedente e 14 copie giornaliere.
 - Anche solo per guardare serve un dispositivo riconosciuto: a chi non lo è il server risponde solo alla pagina per entrare, a `/api/abbina` e a `/api/entra`.
   Uno schermo tolto dal profilo smette subito di ricevere. Il server parla in HTTP e sta in rete locale: non va esposto così com'è a Internet.

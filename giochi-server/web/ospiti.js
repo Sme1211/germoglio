@@ -35,7 +35,7 @@ export const postoOspite = () => { const k = o()?.qui?.k; return k ? dove(k) : n
 export function ospiteNelPrato() {
   const s = o(), k = s?.qui?.k ?? null, luce = document.body.dataset.ora;
   if (!k) { el?.remove(); el = null; chiave = ''; visto = null; return; }
-  if (!el) { el = document.createElement('button'); el.className = 'ospite'; el.onclick = () => saluta(); $('prato').append(el); }
+  if (!el) { el = document.createElement('button'); el.className = 'passante'; el.onclick = () => saluta(); $('prato').append(el); }
   const p = dove(k), nuova = [k, luce].join();
   if (nuova !== chiave) { chiave = nuova; el.innerHTML = `<div>${illuminaSvg(OSPITE[k], luce)}</div><span></span>`; }
   el.querySelector('span').textContent = s.visti[k] ? OSPITI[k].nome : 'Chi sarà?'; el.toggleAttribute('data-nuovo', !s.qui.salutato);

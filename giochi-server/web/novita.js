@@ -1,6 +1,14 @@
 // La pagina Novità: la versione più recente in cima. "numero" cresce a ogni aggiornamento di pagine,
 // disegni e regole: l'app lo usa per capire se quello che ha è già l'ultimo.
 export const NOVITA = [
+  { numero: 21, data: '2026-12-28', titolo: 'Ospiti e guardaroba', voci: [
+    'Nel giardino passano dodici animali. Ognuno cerca qualcosa: un oggetto nel prato, una stagione, un\'ora, la pioggia. Tocca chi arriva per salutarlo.',
+    'Il quaderno degli ospiti, dentro Viaggi, tiene il conto delle visite e dà un indizio per chi manca. Chi passa a gioco chiuso lascia le impronte.',
+    'Alla terza visita siete amici, e ogni amico porta un accessorio.',
+    'Il guardaroba: ventiquattro accessori da comprare al Mercatino, trovare in viaggio o ricevere dagli ospiti. Tocca un Germoglio e poi Vesti, oppure lascialo scegliere da sé.',
+    'Due traguardi nuovi: Porta aperta e Che eleganza.',
+    'Il giardino può stare tutto sul telefono. Chi lo teneva su un server di casa lo porta qui con un tocco, con Germogli, record ed Erbario: alla prima apertura lo chiede l\'app, e si ritrova nel Profilo.',
+  ] },
   { numero: 20, data: '2026-12-27', titolo: 'Viaggi e desideri', voci: [
     'I Germogli adulti possono partire: Prato lungo, Bosco fitto, Lago basso e Vetta. Tornano da soli dopo qualche ora, con lo zaino pieno e una storia da raccontare. Nessuno si perde.',
     'Ventiquattro ricordi di viaggio da mettere sulla mensola, e un diario con le storie.',
