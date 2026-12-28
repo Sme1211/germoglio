@@ -188,3 +188,4 @@ progress{display:block;width:100%;height:12px;margin:0 0 12px;accent-color:var(-
 
 /* Telefono sdraiato: la scheda sta di lato, così lui si vede. */
 @media(max-height:480px) and (min-width:701px){body:has(#scheda:not([hidden])) #regalo{display:none}#scheda{left:auto;right:12px;transform:none;width:min(470px,54vw);max-height:calc(100dvh - 76px);overflow:auto}}
+@media(max-width:700px){body:has(#scheda:not([hidden])) #regalo{display:none}}
