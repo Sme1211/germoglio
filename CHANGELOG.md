@@ -4,7 +4,7 @@ Dalla più recente alla più vecchia. I file di ogni versione sono nella [pagina
 
 **Da sapere, per tutte:** le prove sono fatte al computer, in formato telefono, tablet e PC. Fluidità, batteria e avvisi vanno ancora verificati su più apparecchi veri.
 
-## 1.1.0 - 27 dicembre 2026
+## 1.1.0 - 28 dicembre 2026
 
 **Nuovo**
 - Viaggi: un adulto parte per Prato lungo, Bosco fitto, Lago basso o Vetta e torna dopo qualche ora con ricordi, semi, verdura e una storia. Carattere e gusti cambiano quello che trova.
