@@ -40,13 +40,13 @@ export function ospiteNelPrato() {
   if (nuova !== chiave) { chiave = nuova; el.innerHTML = `<div>${illuminaSvg(OSPITE[k], luce)}</div><span></span>`; }
   el.querySelector('span').textContent = s.visti[k] ? OSPITI[k].nome : 'Chi sarà?'; el.toggleAttribute('data-nuovo', !s.qui.salutato);
   el.setAttribute('aria-label', `${OSPITI[k].nome}: ${s.qui.salutato ? 'sentilo parlare' : 'salutalo'}`);
-  el.style.cssText = `left:${(p.x * 100).toFixed(2)}%;top:${piede(p.y)}px;width:${Math.round(largaCome(p.y))}px;z-index:${s.qui.salutato ? Math.round(p.y * 100) + 1 : 190}`; // chi aspetta un saluto non resta mai nascosto
+  el.style.cssText = `left:${(p.x * 100).toFixed(2)}%;top:${piede(p.y)}px;width:${Math.round(largaCome(p.y))}px;z-index:${s.qui.salutato && !el.querySelector('em') ? Math.round(p.y * 100) + 1 : 190}`; // chi aspetta un saluto o sta parlando non resta nascosto
   if (visto !== `${k}${s.qui.fino}`) { visto = `${k}${s.qui.fino}`; if (!s.qui.salutato) ui.notice(s.visti[k] ? `È passat${donna(k) ? 'a' : 'o'} a trovarti: ${OSPITI[k].uno}` : 'C\'è un ospite nuovo nel giardino: vai a salutarlo'); }
 }
 function dice(testo) {
-  if (!el) return; el.querySelector('em')?.remove(); const b = document.createElement('em'); b.textContent = testo; el.append(b);
+  if (!el) return; el.querySelector('em')?.remove(); const b = document.createElement('em'); b.textContent = testo; el.append(b); el.style.zIndex = 190;
   const r = b.getBoundingClientRect(); b.style.marginLeft = `${Math.max(10 - r.left, Math.min(0, innerWidth - 10 - r.right))}px`;
-  clearTimeout(el.zitto); el.zitto = setTimeout(() => b.remove(), 4200); el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta');
+  clearTimeout(el.zitto); el.zitto = setTimeout(() => { b.remove(); ospiteNelPrato(); }, 4200); el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta');
 }
 /** Quello che dice adesso: a ogni tocco la frase dopo. */
 const parla = (k) => OSPITI[k].dice[frase++ % OSPITI[k].dice.length];
