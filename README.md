@@ -193,7 +193,7 @@ npm test
 
 Le app Android si compilano da `germoglio/` con l'SDK di Android e Java 17: `./gradlew :core:test :telefono:assembleDebug :orologio:assembleDebug`. Il resto è nella [guida delle app](germoglio/README.md).
 
-Il codice si può leggere e provare. Non c'è ancora una licenza che permetta di riutilizzarlo in altri progetti.
+Germoglio si scarica e si gioca gratis. Codice, personaggi e disegni sono © 2026 Smercury, tutti i diritti riservati: il codice si può leggere e provare, ma non riusare in altri progetti né ripubblicare. I dettagli sono nella [licenza](LICENSE).
 
 ## Da collaudare
 

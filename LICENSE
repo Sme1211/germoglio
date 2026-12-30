@@ -1,0 +1,24 @@
+Germoglio
+Copyright (c) 2026 Smercury (https://github.com/Sme1211)
+Tutti i diritti riservati.
+
+Il codice, i personaggi, i disegni, i testi e i suoni di Germoglio appartengono
+all'autore. Sono visibili a tutti, ma non sono rilasciati con una licenza libera.
+
+Che cosa puoi fare, gratis:
+- scaricare e installare le versioni pubblicate in questa pagina, sui dispositivi
+  che vuoi, e giocarci;
+- leggere il codice, e compilarlo per provarlo sui tuoi dispositivi;
+- quello che le condizioni d'uso di GitHub permettono per i progetti pubblici,
+  come vederli e copiarli dentro GitHub con un fork.
+
+Che cosa non puoi fare senza un permesso scritto dell'autore:
+- ripubblicare o distribuire Germoglio, intero o in parte, anche modificato;
+- usare codice, personaggi, disegni, testi o suoni in altri progetti;
+- vendere Germoglio o prodotti ricavati dai suoi personaggi.
+
+Le parti di altri autori restano sotto le loro licenze. Tra queste ci sono gli
+script e il file di Gradle in "germoglio/" (Apache License 2.0) e le librerie
+usate per compilare le app.
+
+Germoglio è fornito così com'è, senza garanzie, nei limiti permessi dalla legge.
